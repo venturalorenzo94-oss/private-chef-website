@@ -1,0 +1,115 @@
+/* Fascia crema scuro a tutta larghezza, staccata dalla sezione sopra da un filetto dorato. */
+.footer {
+  padding-block: clamp(56px, 8vw, 88px) 36px;
+  border-top: 1px solid var(--gold);
+  font-size: 0.95rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+}
+
+.grid p {
+  line-height: 2;
+}
+
+/* Riga finale: monogramma piccolo accanto al copyright, su tutte le larghezze. */
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--gold);
+}
+
+.mark {
+  flex: none;
+  width: auto;
+  height: 32px;
+}
+
+.contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+
+.contact a,
+a.contact {
+  text-decoration: none;
+  transition: color 500ms var(--ease);
+}
+
+.contact a:hover,
+a.contact:hover {
+  color: var(--gold-text);
+}
+
+.icon {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  color: var(--gold);
+}
+
+/* Area di tocco di almeno 24×24 px attorno all'icona WhatsApp. */
+.iconLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  margin: 0 -4px;
+}
+
+.iconLink:hover .icon {
+  color: var(--gold-text);
+}
+
+.area {
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+.title {
+  margin: 0 0 12px;
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+  font-weight: 400;
+}
+
+.copyright {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* Dati aziendali e link Privacy, a destra del copyright (sotto, se non c'è spazio). */
+.legal {
+  margin: 0 0 0 auto;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.legal a {
+  color: inherit;
+}
+
+/* Testo ancora da fornire (segnaposto): ben visibile finché non viene sostituito. */
+.placeholder {
+  padding: 1px 6px;
+  background: rgb(180 83 31 / 0.12);
+  color: #8a3d14;
+}
+
+@media (max-width: 700px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

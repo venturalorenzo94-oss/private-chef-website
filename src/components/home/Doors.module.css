@@ -1,0 +1,133 @@
+.doors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  /* Stessi margini laterali dei pannelli di vetro (vedi `.band` in globals.css). */
+  margin-inline: max(var(--panel-inset), calc((100% - var(--wrap-max)) / 2));
+}
+
+/*
+ * Il margine esterno di ogni metà riproduce quello della colonna `.wrap`: le percentuali del
+ * padding di un elemento di griglia si riferiscono alla sua area, cioè a metà pagina,
+ * quindi `100% - wrap-max / 2` è lo spazio fuori dalla colonna.
+ */
+.door {
+  --outer: calc(max(0px, 100% - var(--wrap-max) / 2));
+  --inner: clamp(32px, 5vw, 72px);
+  display: flex;
+  min-width: 0;
+  min-height: clamp(360px, 46vh, 460px);
+  padding-block: clamp(56px, 8vw, 96px);
+  text-decoration: none;
+  transition: background-color 500ms var(--ease);
+}
+
+.gift {
+  padding-left: calc(var(--outer) + var(--wrap-pad-left));
+  padding-right: var(--inner);
+  background: var(--glass-dark);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--bg);
+}
+
+.quote {
+  padding-left: var(--inner);
+  padding-right: calc(var(--outer) + var(--wrap-pad-right));
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--ink);
+  --muted: #4d4842;
+  --gold-text: #6e5205;
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  width: 100%;
+}
+
+.title {
+  margin-top: 16px;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+}
+
+/* Filetto dorato che si allunga al passaggio del mouse. */
+.rule {
+  display: block;
+  width: 48px;
+  height: 1px;
+  margin-top: 24px;
+  background: var(--gold);
+  transition: width 500ms var(--ease);
+}
+
+.door:hover .rule {
+  width: 96px;
+}
+
+.text {
+  max-width: 26em;
+}
+
+.go {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 400;
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+}
+
+.go b {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 300;
+  letter-spacing: 0;
+  color: var(--gold);
+  transition: transform 500ms var(--ease);
+}
+
+.door:hover .go b {
+  transform: translateX(8px);
+}
+
+/* Oro pieno: su nero il contrasto è sufficiente anche per i testi piccoli. */
+.gift .eyebrow {
+  color: var(--gold);
+}
+
+.gift .text {
+  color: #c9c3b8;
+}
+
+.quote .text {
+  color: var(--muted);
+}
+
+.gift:hover {
+  background: rgba(17, 17, 17, 0.82);
+}
+
+.quote:hover {
+  background: var(--glass-strong);
+}
+
+@media (max-width: 760px) {
+  .doors {
+    grid-template-columns: 1fr;
+  }
+
+  .gift,
+  .quote {
+    padding-left: var(--wrap-pad-left);
+    padding-right: var(--wrap-pad-right);
+  }
+
+  .door {
+    min-height: 300px;
+  }
+}

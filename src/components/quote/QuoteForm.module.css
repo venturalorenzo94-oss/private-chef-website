@@ -1,0 +1,255 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  max-width: 820px;
+}
+
+.section {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 0;
+  padding: 36px 0 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+/* `display: flex` annullerebbe l'attributo `hidden` (sezione della formula). */
+.section[hidden] {
+  display: none;
+}
+
+.section:first-child {
+  border-top-color: var(--gold);
+}
+
+.section legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 8px;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+/* Numero della sezione (`StepNumber`). */
+.section legend b {
+  font-size: 0.9em;
+  letter-spacing: 0.06em;
+  margin-right: 12px;
+}
+
+.section > *:not(legend) {
+  clear: both;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* Tre colonne (data di inizio, data di fine, ospiti) per gli eventi di più giorni. */
+.grid.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* Casella singola accanto al testo (es. «L'evento dura più di un giorno»). */
+.check {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--gold-text);
+}
+
+/* Nota sotto un campo (es. «Anche indicativa»). */
+.hint {
+  font-size: 0.78rem;
+  font-style: italic;
+  color: var(--muted);
+}
+
+/* Nota sotto un gruppo di scelte (es. costi aggiuntivi dei servizi per la cena privata). */
+.note {
+  margin: 0;
+  font-size: 0.88rem;
+  font-style: italic;
+  color: var(--gold-text);
+}
+
+/* Formule della cena privata: schede a scelta singola con nome, descrizione e prezzo. */
+.formulas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.formula {
+  position: relative;
+  cursor: pointer;
+}
+
+.formula input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.formulaCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  padding: 20px 20px 18px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  transition:
+    background-color 250ms var(--ease),
+    border-color 250ms var(--ease),
+    color 250ms var(--ease);
+}
+
+.formula:hover .formulaCard {
+  border-color: var(--gold);
+}
+
+.formula input:checked + .formulaCard {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.formula input:focus-visible + .formulaCard {
+  outline: 1px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.invalid .formulaCard {
+  border-color: var(--error);
+}
+
+.formulaName {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1.15;
+}
+
+.formulaText {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.formula input:checked + .formulaCard .formulaText {
+  color: #c9c3b8;
+}
+
+.formulaPrice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.formulaPrice small {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: var(--gold-text);
+}
+
+.formulaPrice .perPerson {
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.formula input:checked + .formulaCard .formulaPrice small {
+  color: var(--gold);
+}
+
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  border-top: 1px solid var(--gold);
+  padding-top: 36px;
+}
+
+.consent {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 0.92rem;
+  color: var(--muted);
+  cursor: pointer;
+  max-width: 44em;
+}
+
+.consent input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  accent-color: var(--gold-text);
+}
+
+.consent input[aria-invalid='true'] {
+  outline: 2px solid var(--error);
+  outline-offset: 2px;
+}
+
+.submit {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* Alternativa per e-mail sotto il pulsante WhatsApp: testo con link. */
+.alt {
+  margin: -8px 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.altLink {
+  font: inherit;
+  color: var(--gold-text);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.altLink:hover,
+.altLink:focus-visible {
+  color: var(--ink);
+}
+
+@media (max-width: 640px) {
+  .grid,
+  .grid.three,
+  .formulas {
+    grid-template-columns: 1fr;
+  }
+}

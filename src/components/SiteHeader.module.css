@@ -1,0 +1,81 @@
+/*
+ * Intestazione fissa a tutta larghezza. In cima alla pagina è alta e piatta; dopo lo
+ * scorrimento (`data-scrolled`, vedi `HeaderFrame`) diventa compatta con filetto dorato
+ * e ombra. L'altezza estesa è `--header-h`, lo spazio corrispondente è riservato dalle pagine.
+ */
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  padding-top: env(safe-area-inset-top, 0px);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid var(--glass-line);
+  transition:
+    background-color 500ms var(--ease),
+    border-color 500ms var(--ease),
+    box-shadow 500ms var(--ease);
+}
+
+.header[data-scrolled] {
+  background: var(--glass-strong);
+  border-bottom-color: rgba(184, 134, 11, 0.45);
+  box-shadow: 0 14px 30px -20px rgba(0, 0, 0, 0.4);
+}
+
+.bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  /* Stessa colonna di `.wrap`: logo e menu allineati al contenuto delle sezioni. */
+  max-width: var(--wrap-max);
+  height: var(--header-h);
+  margin: 0 auto;
+  padding: 0 var(--wrap-pad-right) 0 var(--wrap-pad-left);
+  transition: height 500ms var(--ease);
+}
+
+.header[data-scrolled] .bar {
+  height: 68px;
+}
+
+.mark {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.logo {
+  height: 58px;
+  width: auto;
+  transition: height 500ms var(--ease);
+}
+
+.header[data-scrolled] .logo {
+  height: 42px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (max-width: 640px) {
+  .logo {
+    height: 48px;
+  }
+
+  .header[data-scrolled] .bar {
+    height: 60px;
+  }
+
+  .header[data-scrolled] .logo {
+    height: 38px;
+  }
+}

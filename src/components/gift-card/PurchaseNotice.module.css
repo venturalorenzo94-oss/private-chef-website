@@ -1,0 +1,12 @@
+.notice {
+  margin: 28px 0 0;
+  padding: 16px 20px;
+  border-left: 2px solid;
+  font-size: 0.98rem;
+  background: var(--surface);
+}
+
+.cancelled {
+  border-color: var(--muted);
+  color: var(--muted);
+}

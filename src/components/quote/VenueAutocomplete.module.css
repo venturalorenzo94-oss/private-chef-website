@@ -1,0 +1,90 @@
+.wrap {
+  position: relative;
+}
+
+.list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% - 1px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--gold);
+  max-height: 320px;
+  overflow-y: auto;
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.08);
+}
+
+.list[hidden] {
+  display: none;
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  cursor: pointer;
+  border-top: 1px solid var(--line);
+}
+
+.option:first-child {
+  border-top: 0;
+}
+
+.option[aria-selected='true'] {
+  background: var(--line);
+}
+
+/* Testo scritto dall'utente, da usare così com'è se l'indirizzo non è tra i suggerimenti. */
+.typed .secondary {
+  font-style: italic;
+  color: var(--gold-text);
+}
+
+.primary {
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+.secondary {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.note,
+.credit {
+  padding: 10px 14px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.credit {
+  font-size: 0.7rem;
+  text-align: right;
+  border-top: 1px solid var(--line);
+}
+
+.distance {
+  margin: 8px 0 0;
+  min-height: 1.2em;
+  font-size: 0.85rem;
+  color: var(--gold-text);
+}
+
+/* Avviso di possibile costo di trasferta (oltre 100 km). */
+.warning {
+  display: block;
+  margin-top: 6px;
+  padding-left: 10px;
+  border-left: 2px solid var(--error);
+  color: var(--error);
+}
+
+.distance:empty {
+  margin: 0;
+  min-height: 0;
+}

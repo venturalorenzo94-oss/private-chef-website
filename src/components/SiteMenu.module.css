@@ -1,0 +1,82 @@
+.button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  background: none;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  padding: 8px calc(18px - 0.25em) 8px 18px;
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color 500ms var(--ease),
+    color 500ms var(--ease);
+}
+
+.button:hover,
+.button[aria-expanded='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.bars {
+  display: grid;
+  gap: 4px;
+  width: 16px;
+}
+
+.bars i {
+  display: block;
+  height: 1px;
+  background: currentColor;
+  transition: transform 500ms var(--ease);
+}
+
+.button[aria-expanded='true'] .bars i:first-child {
+  transform: translateY(2.5px) rotate(45deg);
+}
+
+.button[aria-expanded='true'] .bars i:last-child {
+  transform: translateY(-2.5px) rotate(-45deg);
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 1px);
+  right: var(--wrap-pad-right);
+  min-width: 280px;
+  max-width: calc(100vw - 32px);
+  /* Quasi pieno: le voci restano leggibili su qualunque punto della foto o del contenuto. */
+  background: rgba(250, 247, 242, 0.98);
+  border: 1px solid var(--line);
+  border-top: 1px solid var(--gold);
+  box-shadow: 0 30px 60px -30px rgba(26, 26, 26, 0.35);
+  padding: 12px 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dropdown a {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 1.45rem;
+  letter-spacing: 0.04em;
+  padding: 10px 24px;
+  transition:
+    background-color 500ms var(--ease),
+    color 500ms var(--ease);
+}
+
+.dropdown a:hover {
+  background: var(--tint);
+}

@@ -1,0 +1,67 @@
+/* Supplemento di trasferta (pagina Cena privata), dopo il listino dei menù. */
+.travel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: clamp(56px, 8vw, 96px);
+  padding-top: 40px;
+  border-top: 1px solid var(--gold);
+}
+
+.title {
+  font-size: clamp(2rem, 4vw, 2.8rem);
+}
+
+.text {
+  margin: 0;
+  color: var(--muted);
+  max-width: 40em;
+}
+
+.calculator {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  margin-top: 12px;
+}
+
+/* Riquadro con l'importo, allineato al campo indirizzo. */
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  margin-top: 22px;
+}
+
+.resultLabel {
+  font-size: 0.68rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.amount {
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+.pending {
+  font-size: 0.9rem;
+  font-style: italic;
+  color: var(--gold-text);
+}
+
+@media (max-width: 760px) {
+  .calculator {
+    grid-template-columns: 1fr;
+  }
+
+  .result {
+    margin-top: 0;
+  }
+}

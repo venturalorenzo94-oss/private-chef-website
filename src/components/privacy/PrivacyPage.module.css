@@ -1,0 +1,18 @@
+/* Pagina Privacy. */
+.page {
+  padding-block: clamp(48px, 8vw, 88px);
+}
+
+.title {
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  margin: 14px 0 24px;
+}
+
+/* Segnaposto ben visibile finché manca l'informativa di Marco. */
+.pending {
+  max-width: 40em;
+  margin: 0;
+  padding: 14px 18px;
+  border-left: 3px solid #b4531f;
+  background: rgb(180 83 31 / 0.08);
+}

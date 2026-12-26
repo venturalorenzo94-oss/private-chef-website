@@ -1,0 +1,126 @@
+/* Pagina di gestione delle gift card (solo per Marco). */
+.page {
+  padding-block: clamp(48px, 8vw, 88px);
+}
+
+.title {
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  margin: 14px 0 20px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px 24px;
+  margin-bottom: 28px;
+}
+
+.search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.search :global(.field) {
+  margin: 0;
+}
+
+.linkButton {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 0.86rem;
+  color: var(--muted);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.card {
+  margin-bottom: 40px;
+  padding: 24px 22px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  max-width: 44em;
+}
+
+.code {
+  margin: 0 0 8px;
+  font-size: 1.6rem;
+  letter-spacing: 0.04em;
+}
+
+.badge {
+  display: inline-block;
+  margin: 0;
+  padding: 4px 10px;
+  font-size: 0.86rem;
+  border-left: 2px solid var(--gold);
+}
+
+.badge[data-status='pending'],
+.badge[data-status='expired'] {
+  border-left-color: #b4531f;
+}
+
+.badge[data-status='redeemed'] {
+  border-left-color: var(--muted);
+}
+
+.summary {
+  list-style: none;
+  margin: 20px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 24em;
+}
+
+.note {
+  margin-top: 20px;
+  font-size: 0.86rem;
+  color: var(--muted);
+  max-width: 40em;
+}
+
+.list h2 {
+  font-size: 1.4rem;
+  margin: 0 0 14px;
+}
+
+/* La tabella scorre da sola su schermi stretti, senza allargare la pagina. */
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.table th,
+.table td {
+  padding: 8px 12px 8px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}

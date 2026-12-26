@@ -1,0 +1,95 @@
+/* Scheda «Chi sono»: pannello di vetro (`.band`) con la foto appoggiata sul bordo inferiore. */
+.card {
+  display: block;
+  color: var(--ink);
+  text-decoration: none;
+  overflow: hidden;
+  transition: background-color 500ms var(--ease);
+}
+
+.card:hover {
+  background: var(--glass-strong);
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(180px, 24vw, 280px);
+  gap: clamp(24px, 5vw, 72px);
+  align-items: end;
+  padding-top: clamp(40px, 6vw, 72px);
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-bottom: clamp(48px, 7vw, 80px);
+}
+
+/* «Chi sono» come titolo della scheda, grande come i titoli di sezione. */
+.title {
+  font-size: clamp(2.6rem, 5.5vw, 4rem);
+  line-height: 1.05;
+  /* Stesso oro scuro della riga «Chef privato · Catering per eventi» (`.eyebrow`). */
+  color: var(--gold-text);
+}
+
+/* Filetto dorato che si allunga al passaggio del mouse, come nelle porte. */
+.rule {
+  display: block;
+  width: 48px;
+  height: 1px;
+  margin: 24px 0;
+  background: var(--gold);
+  transition: width 500ms var(--ease);
+}
+
+.card:hover .rule {
+  width: 96px;
+}
+
+.text {
+  color: var(--muted);
+  max-width: 30em;
+}
+
+.go {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 32px;
+  font-weight: 400;
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+}
+
+.go b {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 300;
+  letter-spacing: 0;
+  color: var(--gold);
+  transition: transform 500ms var(--ease);
+}
+
+.card:hover .go b {
+  transform: translateX(8px);
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 640px) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr) 120px;
+    gap: 16px;
+  }
+
+  .copy {
+    padding-bottom: 40px;
+  }
+}

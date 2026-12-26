@@ -1,0 +1,79 @@
+/*
+ * Anteprima della gift card: la grafica del pacchetto (945×623 px, ritagliata sul biglietto)
+ * con i campi scritti sopra. Le posizioni sono le coordinate dei riquadri nella grafica, in
+ * percentuale; le dimensioni dei testi in `cqw` (1cqw = 9,45 px della grafica), così tutto si
+ * scala insieme all'immagine.
+ */
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.label {
+  margin: 0;
+}
+
+.card {
+  container-type: inline-size;
+  position: relative;
+  box-shadow: 0 30px 60px -30px rgba(26, 26, 26, 0.45);
+}
+
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Specificità zero: le singole righe impostano i propri margini. */
+:where(.card p) {
+  margin: 0;
+  line-height: 1.1;
+}
+
+/* Testi su una riga sola. */
+.line {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/*
+ * DA (riquadro y 272–312) e PER (y 327–367): dopo l'etichetta, fino al bordo destro (x 721).
+ * Stesso carattere e colore del nome del pacchetto stampato sulla grafica.
+ */
+.from,
+.for {
+  position: absolute;
+  transform: translateY(-50%);
+  font-family: var(--font-display);
+  font-size: 2.75cqw;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.from {
+  top: calc(292 / 623 * 100%);
+  left: calc(273 / 945 * 100%);
+  width: calc(448 / 945 * 100%);
+}
+
+.for {
+  top: calc(347 / 623 * 100%);
+  left: calc(287 / 945 * 100%);
+  width: calc(434 / 945 * 100%);
+}
+
+/* «Valido fino al ____»: la data sopra la linea (x 481–600, y 494). */
+.validity {
+  position: absolute;
+  bottom: calc((623 - 491) / 623 * 100%);
+  left: calc(540.5 / 945 * 100%);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--font-body);
+  font-size: 1.65cqw;
+  color: var(--ink);
+}
