@@ -1,5 +1,7 @@
 # Private Chef Marco Rossi — website
 
+[![CI](https://github.com/venturalorenzo94-oss/private-chef-website/actions/workflows/ci.yml/badge.svg)](https://github.com/venturalorenzo94-oss/private-chef-website/actions/workflows/ci.yml)
+
 Production website for a private chef based in Chiasso, Switzerland: service pages, a guided quote request and an online shop for dinner gift cards, paid by card (Stripe) or bank transfer / TWINT. Bilingual (Italian `/it`, English `/en`).
 
 > **About this repository.** This is a public portfolio copy of a site built for a real client. Photos, logo and gift card artwork are replaced by generated placeholders, and contact details by example values. The code, tests and documentation are the same as in production. Detailed docs are in Italian (the client's language); this README is the English overview. Versione italiana: [README.it.md](README.it.md).
