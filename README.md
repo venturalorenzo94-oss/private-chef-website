@@ -5,6 +5,8 @@
 
 Production website for a private chef based in Chiasso, Switzerland: service pages, a guided quote request and an online shop for dinner gift cards, paid by card (Stripe) or bank transfer / TWINT. Bilingual (Italian `/it`, English `/en`).
 
+**Live demo: [private-chef-demo1.netlify.app](https://private-chef-demo1.netlify.app/en)** — built from this repository with placeholder images and no payment keys, so card payment shows as "coming soon" and orders end with a clear "not available" message.
+
 > **About this repository.** This is a public portfolio copy of a site built for a real client. Photos, logo and gift card artwork are replaced by generated placeholders, and contact details by example values. Code, tests and documentation are the same as in production. The site itself is mainly in Italian (the client's language); code, comments and docs are in English.
 
 ![Home page](docs/images/home.webp)

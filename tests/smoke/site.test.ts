@@ -14,13 +14,20 @@ const get = (path: string, init?: RequestInit) => fetch(`${BASE}${path}`, { redi
 
 const allPages = locales.flatMap((lang) => pages.map((page) => pagePath(lang, page)));
 
-describe.skipIf(!BASE)(`smoke: ${BASE ?? '(SMOKE_BASE_URL not set)'}`, () => {
+// Against a deployed site every request crosses the internet: more time than Vitest's default 5 s.
+describe.skipIf(!BASE)(`smoke: ${BASE ?? '(SMOKE_BASE_URL not set)'}`, { timeout: 30_000 }, () => {
   it('every page, in both languages, returns 200 with HTML in the right language', async () => {
-    for (const path of allPages) {
-      const response = await get(path);
+    // In parallel: one after the other, 18 pages at ~0.5 s each would take most of the timeout.
+    const responses = await Promise.all(
+      allPages.map(async (path) => {
+        const response = await get(path);
+        return { path, response, html: await response.text() };
+      }),
+    );
+    for (const { path, response, html } of responses) {
       expect(response.status, path).toBe(200);
       expect(response.headers.get('content-type'), path).toContain('text/html');
-      expect(await response.text(), path).toContain(`<html lang="${path.split('/')[1]}"`);
+      expect(html, path).toContain(`<html lang="${path.split('/')[1]}"`);
     }
   });
 
