@@ -1,20 +1,20 @@
 import type { PlaceSuggestion } from './geo';
 
 /**
- * Bozza del modulo gift card in `sessionStorage`: ricaricando la pagina i campi restano compilati
- * (anche la città scelta tra i suggerimenti). Sparisce chiudendo la scheda e dopo un ordine
- * andato a buon fine.
+ * Gift card form draft in `sessionStorage`: when the page is reloaded the fields stay filled in
+ * (including the city chosen from the suggestions). It disappears when the tab is closed and after
+ * a successful order.
  */
 export interface GiftCardDraft {
-  /** Valori dei campi per `name`, come in `FormData`. */
+  /** Field values by `name`, as in `FormData`. */
   fields: Record<string, string>;
-  /** Città scelta tra i suggerimenti (con le coordinate per la distanza). */
+  /** City chosen from the suggestions (with the coordinates for the distance). */
   city: PlaceSuggestion | null;
 }
 
 const KEY = 'gift-card-draft';
 
-/** Campi da non salvare: tecnici o ricalcolati a ogni invio. */
+/** Fields not to save: technical ones or those recalculated on every submission. */
 const SKIP = new Set(['lang', 'website', 'elapsed', 'venue', 'venue-lat', 'venue-lng', 'venue-distanceKm']);
 
 export function loadGiftCardDraft(): GiftCardDraft | null {
@@ -33,7 +33,7 @@ export function saveGiftCardDraft(fields: Partial<Record<string, string>>, city:
     const kept = Object.fromEntries(Object.entries(fields).filter(([name]) => !SKIP.has(name)));
     window.sessionStorage.setItem(KEY, JSON.stringify({ fields: kept, city }));
   } catch {
-    // Storage non disponibile (navigazione privata, quota): la bozza semplicemente non si salva.
+    // Storage unavailable (private browsing, quota): the draft is simply not saved.
   }
 }
 
@@ -41,6 +41,6 @@ export function clearGiftCardDraft(): void {
   try {
     window.sessionStorage.removeItem(KEY);
   } catch {
-    // niente da togliere
+    // nothing to remove
   }
 }

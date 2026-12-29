@@ -5,7 +5,7 @@ export interface GoldRuleProps {
   delay?: number;
 }
 
-/** Linea sottile dorata, decorativa, che si allarga da scaleX(0) quando entra nel viewport. */
+/** Thin decorative gold line that widens from scaleX(0) when it enters the viewport. */
 export function GoldRule({ className, delay }: Readonly<GoldRuleProps>) {
   return (
     <Reveal

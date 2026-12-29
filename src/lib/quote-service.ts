@@ -1,13 +1,13 @@
 import type { Locale } from './i18n/config';
 import { isServicePage, pageFromSlug, pagePath, pageSlugs, type ServicePageKey } from './i18n/paths';
 
-/** Parametro dell'URL del Preventivo con il servizio di provenienza, es. `?servizio=cena-privata`. */
+/** Quote URL parameter with the originating service, e.g. `?servizio=cena-privata`. */
 export const SERVICE_PARAM = 'servizio';
 
 /**
- * Tipologia di evento del modulo (posizione in `quote.event.types`) per ogni servizio.
- * `null`: nessuna tipologia corrispondente, si sceglie «Altro» con il nome del servizio
- * (catering: nessuna preselezione, vale per matrimoni, compleanni e altre feste).
+ * Event type in the form (position in `quote.event.types`) for each service. `null`: no matching
+ * type, "Other" is chosen with the service name (catering: no preselection, it applies to weddings,
+ * birthdays and other parties).
  */
 export const SERVICE_EVENT_TYPE: Record<ServicePageKey, number | null> = {
   privateChef: 0,
@@ -17,12 +17,12 @@ export const SERVICE_EVENT_TYPE: Record<ServicePageKey, number | null> = {
   cookingClasses: null,
 };
 
-/** Link al Preventivo dalla pagina di un servizio, con la tipologia da preselezionare. */
+/** Link to the Quote page from a service page, with the type to preselect. */
 export function quotePathForService(lang: Locale, service: ServicePageKey): string {
   return `${pagePath(lang, 'quote')}?${SERVICE_PARAM}=${encodeURIComponent(pageSlugs[service][lang])}`;
 }
 
-/** Servizio indicato nel parametro dell'URL (slug nella lingua della pagina), se valido. */
+/** Service given in the URL parameter (slug in the page language), if valid. */
 export function serviceFromParam(lang: Locale, value: string | null): ServicePageKey | undefined {
   if (!value) return undefined;
   const page = pageFromSlug(lang, value);

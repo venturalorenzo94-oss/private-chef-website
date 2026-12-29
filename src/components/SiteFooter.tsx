@@ -6,13 +6,13 @@ import { whatsappUrl } from '@/lib/whatsapp';
 import styles from './SiteFooter.module.css';
 
 export interface SiteFooterProps {
-  /** Testi del piè di pagina nella lingua corrente. */
+  /** Footer texts in the current language. */
   labels: Dictionary['footer'];
-  /** Pagina Privacy nella lingua corrente. */
+  /** Privacy page in the current language. */
   privacyHref: string;
 }
 
-/** Icone a tratto (24×24, `currentColor`), decorative: il testo del link resta il nome accessibile. */
+/** Line icons (24×24, `currentColor`), decorative: the link text remains the accessible name. */
 const icons = {
   mail: (
     <>
@@ -63,10 +63,10 @@ function Icon({ name }: Readonly<{ name: keyof typeof icons }>) {
 }
 
 /**
- * Piè di pagina a tutta larghezza con contatti e social, e il monogramma accanto al copyright:
- * e-mail (`mailto:`), telefono (`tel:`), WhatsApp (`wa.me`, stesso numero) e profili Instagram
- * e TikTok sono link. Sotto il copyright i dati aziendali e il link alla pagina Privacy. La pagina è
- * statica, quindi l'anno è quello della generazione in Build.
+ * Full-width footer with contacts and social links, and the monogram next to the copyright: email
+ * (`mailto:`), phone (`tel:`), WhatsApp (`wa.me`, same number) and the Instagram and TikTok
+ * profiles are links. Below the copyright, the company details and the link to the Privacy page.
+ * The page is static, so the year is the one of the build.
  */
 export function SiteFooter({ labels, privacyHref }: Readonly<SiteFooterProps>) {
   const year = new Date().getFullYear();
@@ -127,12 +127,13 @@ export function SiteFooter({ labels, privacyHref }: Readonly<SiteFooterProps>) {
       </div>
       <div className="wrap">
         <div className={styles.bottom}>
-          {/* Decorativo: il nome è già nel testo del copyright accanto. */}
+          {/* Decorative: the name is already in the copyright text next to it. */}
           <Image src={logoMark} alt="" className={styles.mark} sizes="28px" />
-          {/* Stringa unica: nessun separatore `<!-- -->` tra anno e testo nell'HTML. */}
+          {/* Single string: no `<!-- -->` separator between year and text in the HTML. */}
           <p className={styles.copyright}>{`© ${year} ${labels.copyright}`}</p>
           <p className={styles.legal}>
-            {/* Segnaposto (tra parentesi quadre) evidenziato finché mancano i dati aziendali di Marco. */}
+            {/* Placeholder (in square brackets) highlighted while Marco's company details are
+                missing. */}
             <span className={labels.legal.startsWith('[') ? styles.placeholder : undefined}>{labels.legal}</span>
             <span aria-hidden="true"> · </span>
             <Link href={privacyHref}>{labels.privacy}</Link>

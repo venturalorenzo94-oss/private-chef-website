@@ -1,0 +1,30 @@
+# Security analysis of the code with CodeQL (GitHub): looks for known vulnerabilities such as injection,
+# open redirects, and unvalidated data reaching sensitive operations. Results appear in
+# Security → Code scanning. Free on public repositories; private ones need a paid plan, so there
+# the job is skipped.
+name: CodeQL
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Every Monday: new rules can find problems even in code that has not changed.
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  analyze:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v3

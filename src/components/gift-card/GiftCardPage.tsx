@@ -13,7 +13,7 @@ export interface GiftCardPageProps {
   dict: Dictionary;
 }
 
-/** Pagina Gift card: modulo d'acquisto con Stripe e anteprima dinamica della gift card. */
+/** Gift card page: purchase form with Stripe and live preview of the gift card. */
 export function GiftCardPage({ lang, dict }: Readonly<GiftCardPageProps>) {
   const content = dict.giftCard;
 
@@ -26,17 +26,18 @@ export function GiftCardPage({ lang, dict }: Readonly<GiftCardPageProps>) {
         <GiftCardPicker
           lang={lang}
           content={content}
-          // Letto in Build: la carta compare solo con Stripe configurato.
+          // Read at build time: the card option only appears with Stripe configured.
           cardEnabled={Boolean(process.env.STRIPE_SECRET_KEY)}
           location={dict.quote.location}
           intro={
-            // Ingresso solo CSS: contenuto visibile all'apertura, non attende il JavaScript.
+            // CSS-only entrance: content visible when the page opens, without waiting for
+            // JavaScript.
             <div className="enter">
               <span className="eyebrow">{content.eyebrow}</span>
               <h1 className={styles.title}>{content.title}</h1>
               <GoldRule className={styles.rule} delay={0.4} />
               <p className="lede">{content.lede}</p>
-              {/* Esito del pagamento letto dall'URL: solo nel browser, la pagina resta statica. */}
+              {/* Payment result read from the URL: only in the browser, the page stays static. */}
               <Suspense fallback={null}>
                 <PurchaseNotice status={content.status} />
               </Suspense>

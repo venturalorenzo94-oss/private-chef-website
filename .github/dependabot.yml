@@ -1,0 +1,28 @@
+# Automatic dependency updates: Dependabot opens weekly pull requests for npm packages and monthly
+# ones for GitHub actions, and CI checks them like any other.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      # Minor and patch updates in a single pull request, so as not to fill up the list.
+      minor-and-patch:
+        update-types: [minor, patch]
+    # Next and React need care when updated: Next gets only patch updates automatically (minor and
+    # major by hand), React and React DOM no major updates.
+    ignore:
+      - dependency-name: next
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: react
+        update-types: [version-update:semver-major]
+      - dependency-name: react-dom
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

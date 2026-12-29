@@ -1,5 +1,5 @@
-// Funzioni pure per i metadati SEO (Metadata API di Next.js).
-// L'URL_Base viene sempre passato come argomento: nessun accesso a `process.env`.
+// Pure functions for SEO metadata (Next.js Metadata API). The base URL is always passed as an
+// argument: no access to `process.env`.
 import type { Metadata, MetadataRoute } from 'next';
 import { ADMIN_PAGE } from './gift-card-admin-auth';
 import { defaultLocale, locales, ogLocales, SITE_NAME, type Locale } from './i18n/config';
@@ -7,19 +7,19 @@ import type { Dictionary } from './i18n/get-dictionary';
 import { pagePath, pages, type PageKey } from './i18n/paths';
 import { absoluteUrl } from './site-url';
 
-/** Percorso pubblico dell'immagine Open Graph. */
+/** Public path of the Open Graph image. */
 const OG_IMAGE_PATH = '/og-image.png';
 const OG_IMAGE_WIDTH = 1200;
 const OG_IMAGE_HEIGHT = 630;
 
-/** URL assoluto di una pagina per ciascuna Lingua_Supportata. */
+/** Absolute URL of a page for each supported language. */
 function localizedUrls(base: string, page: PageKey): Record<Locale, string> {
   return Object.fromEntries(
     locales.map((locale) => [locale, absoluteUrl(base, pagePath(locale, page))]),
   ) as Record<Locale, string>;
 }
 
-/** Metadati di una pagina nella lingua indicata, con canonical e alternativi `hreflang`. */
+/** Metadata of a page in the given language, with canonical and `hreflang` alternates. */
 export function buildPageMetadata(
   locale: Locale,
   page: PageKey,
@@ -57,7 +57,7 @@ export function buildPageMetadata(
   };
 }
 
-/** Sitemap con una voce per pagina e lingua, ciascuna con gli alternativi `hreflang`. */
+/** Sitemap with one entry per page and language, each with its `hreflang` alternates. */
 export function buildSitemap(base: string): MetadataRoute.Sitemap {
   return pages.flatMap((page) => {
     const urls = localizedUrls(base, page);
@@ -68,7 +68,9 @@ export function buildSitemap(base: string): MetadataRoute.Sitemap {
   });
 }
 
-/** Robots: scansione consentita a tutti tranne pagine riservate e API, con sitemap assoluta. */
+/**
+ * Robots: crawling allowed for everyone except restricted pages and APIs, with an absolute sitemap.
+ */
 export function buildRobots(base: string): MetadataRoute.Robots {
   return {
     rules: { userAgent: '*', allow: '/', disallow: ['/api/', ADMIN_PAGE] },

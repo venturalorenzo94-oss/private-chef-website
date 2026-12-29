@@ -38,15 +38,15 @@ import { VoucherPreview, type VoucherDraft } from './VoucherPreview';
 export interface GiftCardPickerProps {
   lang: Locale;
   content: Dictionary['giftCard'];
-  /** Pagamento con carta attivo (Stripe configurato); altrimenti la carta compare come «presto disponibile». */
+  /** Card payment active (Stripe configured); otherwise the card appears as "coming soon". */
   cardEnabled: boolean;
-  /** Testi del campo con suggerimenti (gli stessi del Preventivo), per la città della cena. */
+  /** Texts of the field with suggestions (the same as the Quote form), for the dinner city. */
   location: Dictionary['quote']['location'];
-  /** Intestazione della pagina: sopra il modulo, con l'anteprima accanto (sopra su mobile). */
+  /** Page header: above the form, with the preview next to it (above it on mobile). */
   intro: ReactNode;
 }
 
-/** Valori correnti del modulo, per l'anteprima. */
+/** Current form values, for the preview. */
 function readDraft(form: HTMLFormElement): VoucherDraft {
   const draft: VoucherDraft = {};
   for (const [name, value] of new FormData(form)) if (typeof value === 'string') draft[name] = value;
@@ -55,28 +55,30 @@ function readDraft(form: HTMLFormElement): VoucherDraft {
 
 const initialState: GiftCardFormState = { status: 'idle', invalid: [] };
 
-/** Modi di pagamento: la carta solo se Stripe è configurato. */
+/** Payment methods: card only if Stripe is configured. */
 type PaymentMethod = 'card' | 'transfer';
 
 /**
- * Acquisto della gift card: pacchetto (Essential, Signature, Prestige) e numero di persone, da cui
- * il totale (prezzo a persona × persone), dati di chi compra e di chi riceve, città della cena
- * (con l'avviso di supplemento oltre i 40 km), destinatario dell'invio e pagamento su Stripe. Accanto al modulo l'anteprima della gift card (la grafica
- * del pacchetto scelto) si aggiorna a ogni modifica. Il totale mostrato qui è solo indicativo:
- * l'importo addebitato è ricalcolato sul server.
+ * Gift card purchase: package (Essential, Signature, Prestige) and number of people, which give the
+ * total (price per person × people), buyer and recipient details, dinner city (with the surcharge
+ * warning beyond 40 km), who to send it to, and payment on Stripe. Next to the form, the gift card
+ * preview (artwork of the chosen package) updates on every change. The total shown here is only
+ * indicative: the amount charged is recalculated on the server.
  */
 export function GiftCardPicker({ lang, content, cardEnabled, location, intro }: Readonly<GiftCardPickerProps>) {
   const [state, formAction, pending] = useActionState(submitGiftCardOrder, initialState);
-  // La carta si vede sempre; finché Stripe non è configurato è disattivata e si parte dal bonifico.
+  // The card option is always visible; until Stripe is configured it is disabled and bank transfer
+  // is preselected.
   const methods: PaymentMethod[] = ['card', 'transfer'];
   const [method, setMethod] = useState<PaymentMethod>(cardEnabled ? 'card' : 'transfer');
-  // Momento di apertura della pagina, nel browser: all'invio diventa il tempo di compilazione.
+  // Moment the page was opened, in the browser: on submit it becomes the time taken to fill in the
+  // form.
   const openedAt = useRef(0);
   useEffect(() => {
     openedAt.current = Date.now();
   }, []);
 
-  // Ordine andato a buon fine: la bozza non serve più.
+  // Order successful: the draft is no longer needed.
   useEffect(() => {
     if (state.status === 'transfer') clearGiftCardDraft();
   }, [state]);
@@ -84,35 +86,36 @@ export function GiftCardPicker({ lang, content, cardEnabled, location, intro }: 
   const [currency, setCurrency] = useState<(typeof GIFT_CARD_CURRENCIES)[number]>('eur');
   const [pkg, setPkg] = useState<GiftCardPackage>('essential');
   const [peopleText, setPeopleText] = useState('');
-  // Città scelta tra i suggerimenti: senza una scelta il modulo non parte (niente testo libero).
+  // City chosen from the suggestions: without a choice the form is not submitted (no free text).
   const [city, setCity] = useState<PlaceSuggestion | null>(null);
   const [cityMissing, setCityMissing] = useState(false);
-  // Città oltre la zona servita: l'ordine non parte (lo ricontrolla anche il server).
+  // City beyond the served area: the order is not submitted (the server checks it again).
   const cityTooFar = city !== null && distanceKm(CHEF_BASE, city.position) > MAX_SERVICE_KM;
   const [messageLength, setMessageLength] = useState(0);
   const [draft, setDraft] = useState<VoucherDraft>({});
   const formRef = useRef<HTMLFormElement>(null);
-  // Città ripristinata dalla bozza: cambiando `key` il campo riparte con quel valore.
+  // City restored from the draft: changing `key` restarts the field with that value.
   const [restoredCity, setRestoredCity] = useState<{ key: number; place: PlaceSuggestion | null }>({
     key: 0,
     place: null,
   });
 
-  // Salva la bozza (campi e città scelta) a ogni modifica: ricaricando la pagina si ritrova tutto.
+  // Saves the draft (fields and chosen city) on every change: reloading the page brings everything
+  // back.
   const saveDraft = (place: PlaceSuggestion | null = city) => {
     if (formRef.current) saveGiftCardDraft(readDraft(formRef.current), place);
   };
 
-  // Ritorno da Stripe dopo un pagamento riuscito (`?acquisto=ok`): al posto del modulo compare il
-  // riquadro di conferma, e la bozza non serve più.
+  // Return from Stripe after a successful payment (`?acquisto=ok`): the confirmation box replaces
+  // the form, and the draft is no longer needed.
   const [paid, setPaid] = useState(false);
-  // La conferma deve essere la prima cosa che si vede, anche sul telefono.
+  // The confirmation must be the first thing visible, on phones too.
   useEffect(() => {
     if (paid) document.querySelector('[data-gift-card-paid]')?.scrollIntoView({ block: 'center' });
   }, [paid]);
 
-  // All'apertura ripristina la bozza, salvo al ritorno da un pagamento riuscito. Prima le scelte
-  // (stato React), poi, dopo il render che mostra i campi condizionali, i testi.
+  // On opening, restores the draft, except when returning from a successful payment. First the
+  // choices (React state), then, after the render that shows the conditional fields, the texts.
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('acquisto') === 'ok') {
       clearGiftCardDraft();
@@ -133,7 +136,7 @@ export function GiftCardPicker({ lang, content, cardEnabled, location, intro }: 
       setCity(saved.city);
       setRestoredCity({ key: 1, place: saved.city });
       setDraft(fields);
-      // Chi torna con la bozza ha già compilato il modulo: niente attesa minima anti-bot.
+      // Whoever returns with a draft has already filled in the form: no anti-bot minimum wait.
       openedAt.current = Date.now() - MIN_FILL_MS;
     });
     const second = window.setTimeout(() => {
@@ -155,19 +158,19 @@ export function GiftCardPicker({ lang, content, cardEnabled, location, intro }: 
   const fieldId = (name: string) => `${id}-${name}`;
   const { form, packages } = content;
 
-  // Totale indicativo: prezzo a persona del pacchetto × persone, nella valuta scelta.
+  // Indicative total: package price per person × people, in the chosen currency.
   const people = Number.parseInt(peopleText, 10);
   const peopleOk = Number.isInteger(people) && people >= GIFT_CARD_MIN_PEOPLE;
   const amount = peopleOk ? giftCardAmount(pkg, people, currency) : null;
   const tooMany = amount !== null && amount > GIFT_CARD_MAX_AMOUNT * 100;
   const pricePerPerson = formatPrice(packagePrice(pkg, currency), currency, lang);
 
-  // Invio manuale: con `<form action>` React svuoterebbe il modulo anche in caso di errore.
+  // Manual submit: with `<form action>` React would clear the form even on error.
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!city || cityTooFar) {
       setCityMissing(!city);
-      // Solo scorrimento, niente focus: aprirebbe i suggerimenti sopra il messaggio d'errore.
+      // Scroll only, no focus: it would open the suggestions over the error message.
       event.currentTarget.querySelector('input[name="venue"]')?.scrollIntoView({ block: 'center' });
       return;
     }
@@ -192,7 +195,7 @@ export function GiftCardPicker({ lang, content, cardEnabled, location, intro }: 
     return (
       <div className={styles.layout}>
         <div className={styles.intro}>{intro}</div>
-        {/* Pagamento riuscito: conferma ben visibile al posto del modulo vuoto. */}
+        {/* Payment successful: clearly visible confirmation in place of the empty form. */}
         <section className={styles.paid} role="status" aria-labelledby={fieldId('paid-title')} data-gift-card-paid>
           <span className={styles.paidMark} aria-hidden="true">
             ✓
@@ -217,7 +220,8 @@ export function GiftCardPicker({ lang, content, cardEnabled, location, intro }: 
         className={`${styles.picker} ${styles.form}`}
         noValidate
         onSubmit={onSubmit}
-        // `onChange` risale dai campi al modulo: l'anteprima legge i valori a ogni modifica.
+        // `onChange` bubbles up from the fields to the form: the preview reads the values on every
+        // change.
         ref={formRef}
         onChange={(event) => {
           setDraft(readDraft(event.currentTarget));
@@ -225,7 +229,8 @@ export function GiftCardPicker({ lang, content, cardEnabled, location, intro }: 
         }}
       >
         <input type="hidden" name="lang" value={lang} />
-        {/* Trappola anti-bot: fuori schermo e fuori dal Tab, la compila solo chi riempie tutto in automatico. */}
+        {/* Anti-bot trap: off screen and out of the Tab order, only filled in by whoever fills
+            in everything automatically. */}
         <div className={styles.trap} aria-hidden="true">
           <label>
             Website
@@ -233,7 +238,7 @@ export function GiftCardPicker({ lang, content, cardEnabled, location, intro }: 
           </label>
         </div>
 
-        {/* Pacchetto: decide la grafica della gift card e il prezzo a persona. */}
+        {/* Package: decides the gift card artwork and the price per person. */}
         <fieldset className={styles.group}>
           <legend className="eyebrow">{packages.label}</legend>
           <div className={styles.packages} {...invalidProps('package')}>
@@ -281,7 +286,7 @@ export function GiftCardPicker({ lang, content, cardEnabled, location, intro }: 
               </small>
             </div>
           </div>
-          {/* Totale calcolato: prezzo a persona del pacchetto × persone (ricalcolato sul server). */}
+          {/* Calculated total: package price per person × people (recalculated on the server). */}
           <div className={styles.total} aria-live="polite">
             <span className={styles.totalLabel}>{packages.total}</span>
             {amount !== null && !tooMany ? (
@@ -375,7 +380,8 @@ export function GiftCardPicker({ lang, content, cardEnabled, location, intro }: 
           </div>
         </fieldset>
 
-        {/* Città della cena (solo città, scelta tra i suggerimenti), con distanza e avviso oltre i 40 km. */}
+        {/* Dinner city (cities only, chosen from the suggestions), with distance and a warning
+            beyond 40 km. */}
         <fieldset className={styles.group}>
           <legend className="eyebrow">{form.venueTitle}</legend>
           <div className="field">
@@ -440,14 +446,15 @@ export function GiftCardPicker({ lang, content, cardEnabled, location, intro }: 
         </fieldset>
 
         {/*
-          Solo su smartphone: l'anteprima in cima è lontana dai campi, quindi la gift card compilata
-          ricompare qui, per ricontrollarla prima di pagare. Su computer è già accanto al modulo.
-        */}
+          * Smartphones only: the preview at the top is far from the fields, so the completed gift
+          * card appears again here, to check it before paying. On computers it is already next to
+          * the form.
+          */}
         <div className={styles.review}>
           <VoucherPreview lang={lang} draft={draft} content={content} label={content.preview.reviewLabel} preload={false} />
         </div>
 
-        {/* Modo di pagamento: carta (disattivata finché Stripe non è configurato) o bonifico / TWINT. */}
+        {/* Payment method: card (disabled until Stripe is configured) or bank transfer / TWINT. */}
         <fieldset className={styles.group}>
           <legend className="eyebrow">{payment.label}</legend>
           <div className="chips">
@@ -480,7 +487,7 @@ export function GiftCardPicker({ lang, content, cardEnabled, location, intro }: 
           </button>
           {method === 'card' && <p className={styles.secure}>{content.secureNote}</p>}
           <p className={styles.secure}>
-            {/* Nuova scheda: il modulo compilato resta com'è. */}
+            {/* New tab: the completed form stays as it is. */}
             <a href={pagePath(lang, 'privacy')} target="_blank" rel="noopener">
               {content.privacyLink}
             </a>
@@ -490,7 +497,7 @@ export function GiftCardPicker({ lang, content, cardEnabled, location, intro }: 
           {status}
         </p>
 
-        {/* Bonifico / TWINT: dati per il pagamento (gli stessi dell'e-mail). */}
+        {/* Bank transfer / TWINT: payment details (the same as in the email). */}
         {state.status === 'transfer' && (
           <div className={styles.done} role="status">
             <p>{payment.transferDone.replace('{email}', state.email)}</p>

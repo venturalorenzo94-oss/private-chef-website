@@ -1,48 +1,51 @@
-/** Titolo e descrizione SEO di una pagina. */
+/** SEO title and description of a page. */
 export interface PageMeta {
-  /** `<title>` e `og:title`, ≤ 60 caratteri. */
+  /** `<title>` and `og:title`, ≤ 60 characters. */
   title: string;
-  /** Meta descrizione e `og:description`, ≤ 160 caratteri. */
+  /** Meta description and `og:description`, ≤ 160 characters. */
   description: string;
 }
 
-/** Voce della lista Servizi in Home. */
+/** Item of the Services list on the home page. */
 export interface ServiceItem {
   title: string;
   text: string;
 }
 
-/** Testi della pagina di un servizio. */
+/** Texts of a service page. */
 export interface ServicePageContent {
   title: string;
   lede: string;
-  /** Titolo dell'invito al preventivo, se diverso da quello comune (es. catering: evento). */
+  /**
+   * Title of the invitation to request a quote, if different from the common one (e.g. catering:
+   * event).
+   */
   ctaTitle?: string;
 }
 
-/** Menù con prezzo a persona (pagina Cena privata). */
+/** Menus with price per person (Private dinner page). */
 export interface PricedMenu {
   name: string;
   text: string;
-  /** Solo la cifra in euro: la valuta è indicata a parte. */
+  /** Only the euro figure: the currency is given separately. */
   price: string;
-  /** Solo la cifra in franchi svizzeri (DA CONFERMARE con Marco: per ora uguale all'euro). */
+  /** Only the Swiss franc figure (TO CONFIRM with Marco: for now the same as the euro one). */
   priceChf: string;
 }
 
-/** Gruppo di opzioni a scelta (chip) con l'opzione «Altro» separata. */
+/** Group of options to choose from (chips) with a separate "Other" option. */
 export interface OptionGroup {
   title: string;
   options: string[];
 }
 
 /**
- * Struttura comune dei dizionari. I valori sono `string` (non letterali), così che `en` possa
- * soddisfarla con testi diversi. La validazione in Build controlla che entrambe le lingue
- * abbiano le stesse chiavi e nessun valore vuoto: le liste devono quindi avere la stessa lunghezza.
+ * Common structure of the dictionaries. Values are `string` (not literals), so that `en` can
+ * satisfy it with different texts. The build-time validation checks that both languages have the
+ * same keys and no empty value: lists must therefore have the same length.
  *
- * I testi marcati come «segnaposto» nel brief (zona di servizio, descrizioni dei servizi) sono
- * provvisori e vanno confermati con il cliente.
+ * The texts marked as "placeholder" in the brief (service area, service descriptions) are
+ * provisional and must be confirmed with the client.
  */
 export interface Dictionary {
   meta: {
@@ -58,16 +61,16 @@ export interface Dictionary {
     privacy: PageMeta;
   };
   languageSwitcher: {
-    /** `aria-label` del `<nav>` del Selettore_Lingua. */
+    /** `aria-label` of the language switcher's `<nav>`. */
     navLabel: string;
-    /** `aria-label` del link verso l'altra lingua; inizia con il codice visibile (es. "EN"). */
+    /** `aria-label` of the link to the other language; starts with the visible code (e.g. "EN"). */
     switchTo: string;
   };
   header: {
-    /** Nome accessibile del logo, link alla Home. */
+    /** Accessible name of the logo, a link to the home page. */
     homeLabel: string;
     menu: string;
-    /** `aria-label` del menu di navigazione. */
+    /** `aria-label` of the navigation menu. */
     navLabel: string;
   };
   nav: {
@@ -82,15 +85,15 @@ export interface Dictionary {
     eyebrow: string;
     title: string;
     text: string;
-    /** CTA che scorre alla lista dei servizi (`#servizi`). */
+    /** CTA that scrolls to the list of services (`#servizi`). */
     ctaServices: string;
-    /** CTA che porta alla pagina «Chi sono». */
+    /** CTA that leads to the About page. */
     ctaAbout: string;
-    /** CTA che porta alla pagina Preventivo. */
+    /** CTA that leads to the Quote page. */
     ctaQuote: string;
-    /** Indicazione verticale «Scorri», decorativa. */
+    /** Vertical "Scroll" hint, decorative. */
     scroll: string;
-    /** Testo alternativo del ritratto di Marco nell'hero. */
+    /** Alternative text of Marco's portrait in the hero. */
     photoAlt: string;
   };
   services: {
@@ -102,19 +105,21 @@ export interface Dictionary {
     giftCard: { eyebrow: string; title: string; text: string; cta: string };
     quote: { eyebrow: string; title: string; text: string; cta: string };
   };
-  /** Scheda «Chi sono» in Home, tra le porte Gift card/Preventivo e i contatti. */
+  /** About card on the home page, between the Gift card/Quote doors and the contacts. */
   aboutCard: { title: string; text: string; cta: string };
-  /** Pagina «Chi sono»: presentazione di Marco. */
+  /** About page: introduction of Marco. */
   aboutPage: {
     eyebrow: string;
     title: string;
-    /** Paragrafi del testo, nell'ordine; il primo è in evidenza. */
+    /** Text paragraphs, in order; the first one is highlighted. */
     paragraphs: string[];
-    /** Testo alternativo della foto di Marco. */
+    /** Alternative text of Marco's photo. */
     photoAlt: string;
   };
   backHome: string;
-  /** Pagine dei singoli servizi: titolo e testo di dettaglio (in Home c'è il testo breve). */
+  /**
+   * Pages of the individual services: title and detailed text (the home page has the short text).
+   */
   servicePage: {
     eyebrow: string;
     ctaTitle: string;
@@ -129,27 +134,27 @@ export interface Dictionary {
     };
     menus: {
       title: string;
-      /** Etichetta sotto il prezzo. */
+      /** Label below the price. */
       perPerson: string;
-      /** Valute accettate, accanto al prezzo. */
+      /** Accepted currencies, next to the price. */
       currency: string;
-      /** Cosa comprende il servizio di base. */
+      /** What the basic service includes. */
       included: string;
-      /** Versioni disponibili per ogni menù. */
+      /** Versions available for each menu. */
       versions: string;
       items: PricedMenu[];
     };
-    /** Supplemento di trasferta (pagina Cena privata) con il calcolatore in base all'indirizzo. */
+    /** Travel surcharge (Private dinner page) with the calculator based on the address. */
     travel: {
       title: string;
       text: string;
       addressLabel: string;
       feeLabel: string;
-      /** Prima di scegliere un indirizzo. */
+      /** Before choosing an address. */
       empty: string;
-      /** Importo non ancora calcolabile (tariffe in lavorazione o distanza fuori fascia). */
+      /** Amount that cannot be calculated yet (rates in progress or distance out of range). */
       pending: string;
-      /** Supplemento pari a zero. */
+      /** Surcharge equal to zero. */
       free: string;
     };
   };
@@ -157,9 +162,9 @@ export interface Dictionary {
     eyebrow: string;
     title: string;
     lede: string;
-    /** Valore dell'opzione «Altro» nei gruppi a scelta. */
+    /** Value of the "Other" option in choice groups. */
     other: string;
-    /** Etichetta del campo che compare quando è selezionato «Altro». */
+    /** Label of the field that appears when "Other" is selected. */
     otherLabel: string;
     client: {
       title: string;
@@ -173,19 +178,21 @@ export interface Dictionary {
       typeLabel: string;
       types: string[];
       date: string;
-      /** Nota sotto la data (obbligatoria ma anche indicativa). */
+      /** Note below the date (required, but an estimate is fine). */
       dateHint: string;
-      /** Casella per vacanza e matrimonio: la data diventa un intervallo. */
+      /** Checkbox for holidays and weddings: the date becomes a range. */
       multiDay: string;
       dateStart: string;
       dateEnd: string;
       dateEndHint: string;
       guests: string;
-      /** Nota sotto il numero di invitati (obbligatorio ma anche approssimativo). */
+      /** Note below the number of guests (required, but an estimate is fine). */
       guestsHint: string;
       budget: string;
       budgetPlaceholder: string;
-      /** Segnaposto del budget disattivato (cena privata: il prezzo dipende dalla formula). */
+      /**
+       * Placeholder of the disabled budget (private dinner: the price depends on the menu option).
+       */
       budgetDisabled: string;
     };
     location: {
@@ -193,44 +200,46 @@ export interface Dictionary {
       options: string[];
       address: string;
       addressPlaceholder: string;
-      /** Segnaposto del campo indirizzo quando non è stata scelta «Ho già una location». */
+      /** Placeholder of the address field when "I already have a venue" is not chosen. */
       addressDisabled: string;
-      /** Cena privata: la sezione diventa un solo campo indirizzo, con questi titolo ed etichetta. */
+      /** Private dinner: the section becomes a single address field, with this title and label. */
       dinnerTitle: string;
       dinnerAddress: string;
       suggestionsLabel: string;
-      /** Prima opzione dei suggerimenti: tenere l'indirizzo così come è stato scritto. */
+      /** First suggestion option: keep the address as it was written. */
       useTyped: string;
       searching: string;
       noResults: string;
-      /** Distanza dalla base dello chef; `{km}` viene sostituito con il valore formattato. */
+      /** Distance from the chef's base; `{km}` is replaced with the formatted value. */
       distance: string;
-      /** Avviso (in rosso) quando la location è oltre la distanza massima da Varese. */
+      /** Warning (in red) when the venue is beyond the maximum distance from the base. */
       farWarning: string;
     };
-    /** `extraCost`: nota sotto i servizi per la cena privata (costi in aggiunta alla formula). */
+    /**
+     * `extraCost`: note below the services for a private dinner (costs on top of the menu option).
+     */
     services: OptionGroup & { extraCost: string };
-    /** Cena privata: scelta della formula tra i menù di `servicePage.menus`. */
+    /** Private dinner: choice of the menu option among those of `servicePage.menus`. */
     formula: { title: string };
     menu: OptionGroup;
     allergies: { title: string; label: string };
     source: OptionGroup;
     notes: { title: string; label: string };
     privacy: string;
-    /** Link all'informativa privacy accanto al consenso (si apre in una nuova scheda). */
+    /** Link to the privacy policy next to the consent (opens in a new tab). */
     privacyLink: string;
     submit: string;
     /**
-     * Frasi del messaggio WhatsApp precompilato per Marco (`{nome}` sono segnaposto).
-     * Le liste sono allineate, per posizione, alle opzioni del modulo.
+     * Phrases of the prefilled WhatsApp message for Marco (`{name}` are placeholders). The lists
+     * are aligned, by position, with the form options.
      */
     message: {
       greeting: string;
-      /** Segnaposto: name, event, date (da `dateSingle` o `dateRange`), guests. */
+      /** Placeholders: name, event, date (from `dateSingle` or `dateRange`), guests. */
       request: string;
       dateSingle: string;
       dateRange: string;
-      /** Allineato a `event.types`. */
+      /** Aligned with `event.types`. */
       eventTypes: string[];
       eventOther: string;
       eventFallback: string;
@@ -239,36 +248,39 @@ export interface Dictionary {
       budget: string;
       venueAddress: string;
       distance: string;
-      /** Allineato a `location.options`. */
+      /** Aligned with `location.options`. */
       venueOptions: string[];
-      /** Segnaposto: name, price, currency. */
+      /** Placeholders: name, price, currency. */
       formula: string;
       services: string;
-      /** Allineato a `menu.options`*/
+      /** Aligned with `menu.options` */
       menuOptions: string[];
       menu: string;
       menuWithTogether: string;
       menuTogether: string;
       allergies: string;
       notes: string;
-      /** Allineato a `source.options`. */
+      /** Aligned with `source.options`. */
       sources: string[];
       source: string;
       contact: string;
       phone: string;
       closing: string;
     };
-    /** Alternativa all'invio su WhatsApp, sotto il pulsante: testo e link «invia per e-mail». */
+    /** Alternative to sending on WhatsApp, below the button: text and "send by email" link. */
     emailPrompt: string;
     emailLink: string;
-    /** Oggetto dell'e-mail; `{name}` è il nome del cliente. */
+    /** Email subject; `{name}` is the client's name. */
     emailSubject: string;
     status: {
       initial: string;
       invalid: string;
-      /** Dopo un invio valido: WhatsApp si è aperto con il messaggio pronto. */
+      /** After a valid submission: WhatsApp opened with the message ready. */
       sent: string;
-      /** Dopo un invio per e-mail; `{email}` è l'indirizzo di Marco, se il programma di posta non si apre. */
+      /**
+       * After sending by email; `{email}` is Marco's address, in case the mail program does not
+       * open.
+       */
       sentEmail: string;
     };
   };
@@ -279,18 +291,18 @@ export interface Dictionary {
     optionsLabel: string;
     form: {
       people: string;
-      /** `{min}` è il numero minimo di persone. */
+      /** `{min}` is the minimum number of people. */
       peopleHint: string;
-      /** Titolo della sezione del luogo, in fondo al modulo. */
+      /** Title of the location section, at the end of the form. */
       venueTitle: string;
       venue: string;
       venuePlaceholder: string;
-      /** Errore: la città va scelta tra i suggerimenti. */
+      /** Error: the city must be chosen from the suggestions. */
       venueHint: string;
       venueNoResults: string;
-      /** Avviso in rosso oltre la distanza inclusa (40 km dalla sede). */
+      /** Red warning beyond the included distance (40 km from the base). */
       venueFarWarning: string;
-      /** Errore in rosso oltre `MAX_SERVICE_KM` (100 km): zona non servita, niente ordine. */
+      /** Red error beyond `MAX_SERVICE_KM` (100 km): area not served, no order. */
       venueTooFar: string;
       currencyLabel: string;
       currencyEur: string;
@@ -301,7 +313,7 @@ export interface Dictionary {
       recipientTitle: string;
       recipientName: string;
       message: string;
-      /** `{max}` è il numero massimo di caratteri. */
+      /** `{max}` is the maximum number of characters. */
       messageHint: string;
       deliverLabel: string;
       deliverBuyer: string;
@@ -311,36 +323,36 @@ export interface Dictionary {
     buy: string;
     redirecting: string;
     secureNote: string;
-    /** Nome del prodotto nella pagina di pagamento di Stripe e nella ricevuta. */
+    /** Product name on the Stripe payment page and on the receipt. */
     stripeProduct: string;
-    /** Link all'informativa privacy sotto il pulsante d'ordine. */
+    /** Link to the privacy policy below the order button. */
     privacyLink: string;
     status: {
       invalid: string;
       unavailable: string;
-      /** Al ritorno da Stripe dopo un pagamento riuscito: titolo, testo e pulsante del riquadro. */
+      /** On returning from Stripe after a successful payment: title, text and button of the box. */
       successTitle: string;
       success: string;
       successAgain: string;
-      /** Al ritorno da Stripe se il pagamento è stato annullato. */
+      /** On returning from Stripe if the payment was canceled. */
       cancelled: string;
     };
-    /** Testi stampati sul PDF della gift card. */
+    /** Texts printed on the gift card PDF. */
     voucher: {
       heading: string;
       subtitle: string;
       for: string;
       from: string;
       code: string;
-      /** `{date}` è la data di scadenza. */
+      /** `{date}` is the expiry date. */
       validUntil: string;
-      /** `{phone}` e `{email}` sono i contatti di Marco. */
+      /** `{phone}` and `{email}` are Marco's contact details. */
       howTo: string;
-      /** Foglio che accompagna la gift card nel PDF. */
+      /** Sheet that accompanies the gift card in the PDF. */
       messageLabel: string;
       bookingLabel: string;
     };
-    /** E-mail automatiche dopo il pagamento (`{nome}` sono segnaposto). */
+    /** Automatic emails after payment (`{name}` are placeholders). */
     email: {
       buyerSubject: string;
       buyerIntro: string;
@@ -353,33 +365,33 @@ export interface Dictionary {
       signature: string;
     };
     /**
-     * Modo di pagamento: carta (Stripe; «presto disponibile» finché non è configurato) o bonifico /
-     * TWINT, per cui Marco conferma il pagamento da un link e la gift card parte da lì.
+     * Payment method: card (Stripe; "coming soon" until configured) or bank transfer / TWINT, where
+     * Marco confirms the payment from a link and the gift card is sent from there.
      */
     payment: {
       label: string;
       card: string;
       cardHint: string;
-      /** Nota sulla carta finché Stripe non è attivo. */
+      /** Note about the card while Stripe is not active. */
       cardSoon: string;
       cardSoonHint: string;
       transfer: string;
       transferHint: string;
       submitTransfer: string;
-      /** Dopo l'ordine con bonifico / TWINT. `{email}` è l'indirizzo di chi compra. */
+      /** After a bank transfer / TWINT order. `{email}` is the buyer's address. */
       transferDone: string;
       amount: string;
-      /** Causale: il codice della gift card. */
+      /** Payment reference: the gift card code. */
       reference: string;
       iban: string;
       holder: string;
       twint: string;
-      /** Se i dati di pagamento non sono ancora configurati. */
+      /** If the payment details are not configured yet. */
       detailsLater: string;
       afterPayment: string;
-      /** Troppi ordini con bonifico / TWINT oggi. */
+      /** Too many bank transfer / TWINT orders today. */
       limited: string;
-      /** E-mail a chi compra con i dati per il bonifico / TWINT. */
+      /** Email to the buyer with the bank transfer / TWINT details. */
       emailSubject: string;
       emailIntro: string;
       emailOrder: string;
@@ -387,61 +399,62 @@ export interface Dictionary {
       emailAfter: string;
       emailAfterRecipient: string;
     };
-    /** Pacchetti tra cui scegliere, in cima al modulo, e totale calcolato. */
+    /** Packages to choose from, at the top of the form, and calculated total. */
     packages: {
       label: string;
-      /** Etichetta sotto il prezzo a persona. */
+      /** Label below the price per person. */
       perPerson: string;
       items: Record<'essential' | 'signature' | 'prestige', { name: string; text: string }>;
       total: string;
-      /** `{price}` prezzo a persona, `{people}` numero di persone. */
+      /** `{price}` price per person, `{people}` number of people. */
       totalDetail: string;
-      /** Al posto del totale finché manca un numero di persone valido. */
+      /** In place of the total until there is a valid number of people. */
       totalEmpty: string;
     };
-    /** Anteprima della gift card accanto al modulo, aggiornata mentre si compila. */
+    /** Gift card preview next to the form, updated while filling it in. */
     preview: {
       label: string;
-      /** Titolo del riepilogo prima del pagamento (solo smartphone). */
+      /** Title of the summary before payment (smartphones only). */
       reviewLabel: string;
     };
   };
   footer: {
-    /** Segnaposto: zona di servizio da confermare. */
+    /** Placeholder: service area to be confirmed. */
     area: string;
     contactsTitle: string;
-    /** Indirizzo e-mail, mostrato come link `mailto:`. */
+    /** Email address, shown as a `mailto:` link. */
     email: string;
-    /** Telefono in formato leggibile; i link `tel:` e WhatsApp usano lo stesso numero. */
+    /** Phone number in readable format; the `tel:` and WhatsApp links use the same number. */
     phone: string;
-    /** Nome accessibile (e `title`) dell'icona-link WhatsApp accanto al telefono. */
+    /** Accessible name (and `title`) of the WhatsApp link icon next to the phone number. */
     whatsapp: string;
     socialTitle: string;
-    /** Nome utente Instagram mostrato (es. "@nome"). */
+    /** Displayed Instagram username (e.g. "@name"). */
     instagram: string;
-    /** URL del profilo Instagram. */
+    /** URL of the Instagram profile. */
     instagramUrl: string;
-    /** Nome utente TikTok mostrato (es. "@nome"). */
+    /** Displayed TikTok username (e.g. "@name"). */
     tiktok: string;
-    /** URL del profilo TikTok. */
+    /** URL of the TikTok profile. */
     tiktokUrl: string;
-    /** Testo mostrato dopo `© {anno}`. */
+    /** Text shown after `© {year}`. */
     copyright: string;
-    /** Link alla pagina Privacy. */
+    /** Link to the Privacy page. */
     privacy: string;
     /**
-     * Dati aziendali (ragione sociale, indirizzo, P.IVA o IDI). SEGNAPOSTO: da sostituire con i
-     * dati forniti da Marco; finché inizia con «[», il piè di pagina lo evidenzia come da completare.
+     * Company details (business name, address, VAT or UID number). PLACEHOLDER: to be replaced with
+     * the details provided by Marco; while it starts with "[", the footer highlights it as
+     * incomplete.
      */
     legal: string;
   };
-  /** Pagina Privacy: il testo dell'informativa arriverà da Marco. */
+  /** Privacy page: the policy text will come from Marco. */
   privacyPage: {
     eyebrow: string;
     title: string;
     /**
-     * SEGNAPOSTO: avviso mostrato finché manca l'informativa (`{email}` è l'indirizzo di Marco).
-     * Da sostituire con il testo fornito da Marco.
+     * PLACEHOLDER: notice shown while the policy is missing (`{email}` is Marco's address). To be
+     * replaced with the text provided by Marco.
      */
     pending: string;
   };

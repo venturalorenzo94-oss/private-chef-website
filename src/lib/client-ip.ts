@@ -2,9 +2,9 @@ import { headers } from 'next/headers';
 import { ipKey } from './gift-card-limits';
 
 /**
- * Impronta dell'IP di chi fa la richiesta, per i limiti (mai l'indirizzo in chiaro). Netlify lo
- * passa in `x-nf-client-connection-ip`, che il client non può falsificare; le altre intestazioni
- * valgono solo fuori da Netlify (sviluppo). `null` se manca: valgono solo i limiti totali.
+ * Hash of the requester's IP, for the limits (never the plain address). Netlify passes it in
+ * `x-nf-client-connection-ip`, which the client cannot forge; the other headers only apply outside
+ * Netlify (development). `null` if missing: only the total limits apply.
  */
 export async function clientIpHash(salt: string): Promise<string | null> {
   const list = await headers();

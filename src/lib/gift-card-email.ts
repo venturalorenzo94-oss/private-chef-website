@@ -10,19 +10,22 @@ export interface EmailAttachment {
 export interface OutgoingEmail {
   to: string;
   subject: string;
-  /** Testo semplice: le righe vuote separano i paragrafi. */
+  /** Plain text: blank lines separate paragraphs. */
   text: string;
   replyTo?: string;
   attachments?: EmailAttachment[];
 }
 
-/** Cartella (ignorata da git) dove finiscono le e-mail in sviluppo senza `RESEND_API_KEY`. */
+/** Folder (ignored by git) where emails end up in development without `RESEND_API_KEY`. */
 export const DEV_OUTBOX = '.gift-card-outbox';
 
 const escapeHtml = (value: string) =>
   value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
-/** HTML sobrio con i colori del sito, generato dal testo (già privo di markup: tutto viene escapato). */
+/**
+ * Simple HTML with the site colors, generated from the text (which has no markup: everything is
+ * escaped).
+ */
 export function textToHtml(text: string): string {
   const paragraphs = text
     .split(/\n{2,}/)
@@ -38,19 +41,19 @@ export function textToHtml(text: string): string {
 }
 
 /**
- * Invia un'e-mail con Resend. Senza `RESEND_API_KEY`, solo in sviluppo, la salva in `DEV_OUTBOX`
- * (HTML + allegati) per poterla controllare; in produzione la chiave è obbligatoria.
+ * Sends an email with Resend. Without `RESEND_API_KEY`, in development only, it saves it to
+ * `DEV_OUTBOX` (HTML + attachments) so it can be checked; in production the key is required.
  */
 export async function sendEmail(email: OutgoingEmail): Promise<void> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
-    if (process.env.NODE_ENV === 'production') throw new Error('RESEND_API_KEY mancante: impossibile inviare e-mail.');
+    if (process.env.NODE_ENV === 'production') throw new Error('RESEND_API_KEY missing: cannot send emails.');
     await saveToOutbox(email);
     return;
   }
 
   const from = process.env.GIFT_CARD_EMAIL_FROM;
-  if (!from) throw new Error('GIFT_CARD_EMAIL_FROM mancante (es. "Marco Rossi <giftcard@tuodominio.it>").');
+  if (!from) throw new Error('GIFT_CARD_EMAIL_FROM missing (e.g. "Marco Rossi <giftcard@yourdomain.com>").');
 
   const { error } = await new Resend(apiKey).emails.send({
     from,
@@ -61,7 +64,7 @@ export async function sendEmail(email: OutgoingEmail): Promise<void> {
     replyTo: email.replyTo,
     attachments: email.attachments?.map((a) => ({ filename: a.filename, content: Buffer.from(a.content) })),
   });
-  if (error) throw new Error(`Invio e-mail non riuscito (${error.name}): ${error.message}`);
+  if (error) throw new Error(`Sending email failed (${error.name}): ${error.message}`);
 }
 
 async function saveToOutbox(email: OutgoingEmail): Promise<void> {
@@ -74,5 +77,5 @@ async function saveToOutbox(email: OutgoingEmail): Promise<void> {
   for (const attachment of email.attachments ?? []) {
     await writeFile(path.join(dir, attachment.filename), attachment.content);
   }
-  console.info(`[gift card] e-mail salvata in ${dir} (RESEND_API_KEY non impostata)`);
+  console.info(`[gift card] email saved to ${dir} (RESEND_API_KEY not set)`);
 }

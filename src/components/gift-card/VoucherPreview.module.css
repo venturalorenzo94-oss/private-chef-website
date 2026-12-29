@@ -1,8 +1,7 @@
 /*
- * Anteprima della gift card: la grafica del pacchetto (945×623 px, ritagliata sul biglietto)
- * con i campi scritti sopra. Le posizioni sono le coordinate dei riquadri nella grafica, in
- * percentuale; le dimensioni dei testi in `cqw` (1cqw = 9,45 px della grafica), così tutto si
- * scala insieme all'immagine.
+ * Gift card preview: the package artwork (945×623 px, cropped to the card) with the fields written
+ * on top. Positions are the coordinates of the boxes in the artwork, as percentages; text sizes are
+ * in `cqw` (1cqw = 9.45 px of the artwork), so everything scales with the image.
  */
 
 .preview {
@@ -27,13 +26,13 @@
   height: auto;
 }
 
-/* Specificità zero: le singole righe impostano i propri margini. */
+/* Zero specificity: the individual rows set their own margins. */
 :where(.card p) {
   margin: 0;
   line-height: 1.1;
 }
 
-/* Testi su una riga sola. */
+/* Single-line texts. */
 .line {
   overflow: hidden;
   white-space: nowrap;
@@ -41,8 +40,8 @@
 }
 
 /*
- * DA (riquadro y 272–312) e PER (y 327–367): dopo l'etichetta, fino al bordo destro (x 721).
- * Stesso carattere e colore del nome del pacchetto stampato sulla grafica.
+ * FROM (box y 272–312) and TO (y 327–367): after the label, up to the right edge (x 721). Same font
+ * and color as the package name printed on the artwork.
  */
 .from,
 .for {
@@ -66,7 +65,7 @@
   width: calc(434 / 945 * 100%);
 }
 
-/* «Valido fino al ____»: la data sopra la linea (x 481–600, y 494). */
+/* "Valido fino al ____" (valid until): the date above the line (x 481–600, y 494). */
 .validity {
   position: absolute;
   bottom: calc((623 - 491) / 623 * 100%);

@@ -35,8 +35,8 @@
 }
 
 /*
- * Foto scontornata davanti a una cornice dorata più bassa della figura: la testa esce dalla
- * cornice, il busto poggia sul suo bordo inferiore.
+ * Cut-out photo in front of a gold frame lower than the figure: the head comes out of the frame,
+ * the torso rests on its bottom edge.
  */
 .media {
   position: relative;
@@ -60,7 +60,7 @@
   height: auto;
 }
 
-/* Invito al preventivo, come nelle pagine dei servizi. */
+/* Invitation to request a quote, as on the service pages. */
 .cta {
   display: flex;
   flex-direction: column;

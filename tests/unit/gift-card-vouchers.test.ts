@@ -41,13 +41,13 @@ const now = new Date('2026-12-20T10:00:00Z');
 const email = (to: string): OutgoingEmail => ({ to, subject: 'Gift card', text: 'Ciao' });
 const emails = { buyer: email('luca@esempio.it'), chef: email('marco@esempio.it'), recipient: null };
 
-/** Generatore che restituisce sempre lo stesso codice (MR-AAAA-AAAA) le prime `times` volte. */
+/** Generator that always returns the same code (MR-AAAA-AAAA) the first `times` times. */
 function repeating(times: number) {
   let calls = 0;
   return () => (calls++ < times * 8 ? 0 : (calls % 30) + 1);
 }
 
-describe('archivi JSON con scritture condizionali', () => {
+describe('JSON stores with conditional writes', () => {
   const dirs: string[] = [];
   afterEach(async () => {
     await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
@@ -57,12 +57,12 @@ describe('archivi JSON con scritture condizionali', () => {
     const dir = await mkdtemp(path.join(tmpdir(), 'gift-cards-'));
     dirs.push(dir);
     return [
-      ['memoria', memoryJsonStore()],
+      ['memory', memoryJsonStore()],
       ['file', fileJsonStore(dir)],
     ];
   }
 
-  it('create non sovrascrive, replace solo con l’etag dell’ultima lettura', async () => {
+  it('create does not overwrite, replace only with the etag of the last read', async () => {
     for (const [, store] of await stores()) {
       expect(await store.create('voucher/A', { n: 1 })).not.toBeNull();
       expect(await store.create('voucher/A', { n: 2 })).toBeNull();
@@ -70,7 +70,7 @@ describe('archivi JSON con scritture condizionali', () => {
       const first = await store.get<{ n: number }>('voucher/A');
       expect(first?.value).toEqual({ n: 1 });
       expect(await store.replace('voucher/A', { n: 3 }, first!.etag)).not.toBeNull();
-      // Etag vecchio: qualcun altro ha scritto nel frattempo.
+      // Old etag: someone else has written in the meantime.
       expect(await store.replace('voucher/A', { n: 4 }, first!.etag)).toBeNull();
       expect((await store.get<{ n: number }>('voucher/A'))?.value).toEqual({ n: 3 });
 
@@ -82,8 +82,8 @@ describe('archivi JSON con scritture condizionali', () => {
   });
 });
 
-describe('elenco delle gift card', () => {
-  it('ordine con bonifico: in attesa, poi pagata, usata e di nuovo valida', async () => {
+describe('gift card list', () => {
+  it('bank transfer order: pending, then paid, used and valid again', async () => {
     const store = memoryJsonStore();
     const record = await createPendingVoucher(store, order, now);
     expect(record).toMatchObject({ status: 'pending', source: 'transfer', expires: '2027-12-20T10:00:00.000Z' });
@@ -91,7 +91,7 @@ describe('elenco delle gift card', () => {
 
     const later = new Date('2026-12-22T09:00:00Z');
     expect((await markVoucherPaid(store, record.code, later))?.changed).toBe(true);
-    // Già pagata: nessun cambiamento, la data di pagamento resta la prima.
+    // Already paid: no change, the payment date stays the first one.
     expect((await markVoucherPaid(store, record.code, new Date()))?.changed).toBe(false);
     expect((await getVoucher(store, record.code))?.paidAt).toBe(later.toISOString());
 
@@ -102,14 +102,14 @@ describe('elenco delle gift card', () => {
     expect(undone?.record.redeemedAt).toBeUndefined();
   });
 
-  it('una gift card in attesa non si può segnare come usata', async () => {
+  it('a pending gift card cannot be marked as used', async () => {
     const store = memoryJsonStore();
     const record = await createPendingVoucher(store, order, now);
     expect((await redeemVoucher(store, record.code, now))?.changed).toBe(false);
     expect(await redeemVoucher(store, 'MR-NONE-XIST', now)).toBeNull();
   });
 
-  it('con un codice già usato ne genera un altro', async () => {
+  it('generates another code if one is already in use', async () => {
     const store = memoryJsonStore();
     const first = await createPendingVoucher(store, order, now, repeating(2));
     const second = await createPendingVoucher(store, order, now, repeating(2));
@@ -118,7 +118,7 @@ describe('elenco delle gift card', () => {
     expect(await listVouchers(store)).toHaveLength(2);
   });
 
-  it('una sessione Stripe ha sempre la stessa gift card, anche con eventi contemporanei', async () => {
+  it('a Stripe session always has the same gift card, even with simultaneous events', async () => {
     const store = memoryJsonStore();
     const [a, b] = await Promise.all([
       voucherForStripeSession(store, 'cs_1', order, now),
@@ -130,14 +130,14 @@ describe('elenco delle gift card', () => {
     expect((await voucherForStripeSession(store, 'cs_2', order, now)).code).not.toBe(a.code);
   });
 
-  it('elenca dalle più recenti', async () => {
+  it('lists the newest first', async () => {
     const store = memoryJsonStore();
     await createPendingVoucher(store, order, new Date('2026-12-01T10:00:00Z'));
     const newest = await createPendingVoucher(store, order, new Date('2026-12-15T10:00:00Z'));
     expect((await listVouchers(store))[0].code).toBe(newest.code);
   });
 
-  it('modifiche contemporanee non si perdono', async () => {
+  it('simultaneous changes are not lost', async () => {
     const store = memoryJsonStore();
     const record = await createPendingVoucher(store, order, now);
     await Promise.all(
@@ -148,7 +148,7 @@ describe('elenco delle gift card', () => {
     expect((await getVoucher(store, record.code))?.emails).toEqual({ buyer: 'x', chef: 'x' });
   });
 
-  it('scadenza', async () => {
+  it('expiry', async () => {
     const store = memoryJsonStore();
     const record = await createPendingVoucher(store, order, now);
     expect(isVoucherExpired(record, new Date('2027-12-19T10:00:00Z'))).toBe(false);
@@ -156,8 +156,8 @@ describe('elenco delle gift card', () => {
   });
 });
 
-describe('invio delle e-mail una volta sola', () => {
-  it('ogni e-mail parte una volta, anche premendo di nuovo o in contemporanea', async () => {
+describe('sending emails only once', () => {
+  it('each email is sent once, even when pressing again or simultaneously', async () => {
     const store = memoryJsonStore();
     const { code } = await createPendingVoucher(store, order, now);
     const send = vi.fn(async () => undefined);
@@ -173,11 +173,11 @@ describe('invio delle e-mail una volta sola', () => {
     expect(allEmailsSent((await getVoucher(store, code))!)).toBe(true);
   });
 
-  it('se un invio fallisce, il tentativo dopo riprende da quella e-mail', async () => {
+  it('if a send fails, the next attempt resumes from that email', async () => {
     const store = memoryJsonStore();
     const { code } = await createPendingVoucher(store, order, now);
     const send = vi.fn(async (e: OutgoingEmail) => {
-      if (e.to === 'marco@esempio.it') throw new Error('Resend non risponde');
+      if (e.to === 'marco@esempio.it') throw new Error('Resend is not responding');
     });
     await expect(sendVoucherEmailsOnce(store, code, emails, send, () => now)).rejects.toThrow('Resend');
     const record = await getVoucher(store, code);
@@ -189,7 +189,7 @@ describe('invio delle e-mail una volta sola', () => {
     expect(await sendVoucherEmailsOnce(store, code, emails, send, () => now)).toEqual(['marco@esempio.it']);
   });
 
-  it('un invio rimasto «in corso» (richiesta interrotta) si riprende dopo il timeout', async () => {
+  it('a send left "in progress" (interrupted request) is resumed after the timeout', async () => {
     const store = memoryJsonStore();
     const { code } = await createPendingVoucher(store, order, now);
     await updateVoucher(store, code, (r) => ({ ...r, emails: { buyer: `sending:${now.toISOString()}` } }));
@@ -203,7 +203,7 @@ describe('invio delle e-mail una volta sola', () => {
     ]);
   });
 
-  it('con la consegna a chi riceve serve anche quella e-mail', async () => {
+  it('with delivery to the recipient, that email is needed too', async () => {
     const store = memoryJsonStore();
     const { code } = await createPendingVoucher(
       store,
@@ -215,8 +215,8 @@ describe('invio delle e-mail una volta sola', () => {
   });
 });
 
-describe('codice digitato da Marco', () => {
-  it('maiuscolo, senza spazi, con o senza prefisso e trattini', () => {
+describe('code typed by Marco', () => {
+  it('uppercase, without spaces, with or without prefix and hyphens', () => {
     expect(normalizeVoucherCode(' mr-abcd-efgh ')).toBe('MR-ABCD-EFGH');
     expect(normalizeVoucherCode('abcdefgh')).toBe('MR-ABCD-EFGH');
     expect(normalizeVoucherCode('ABCD EFGH')).toBe('MR-ABCD-EFGH');

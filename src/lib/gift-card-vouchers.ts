@@ -3,17 +3,20 @@ import { generateVoucherCode, voucherExpiry, type GiftCardOrder } from './gift-c
 import { namedJsonStore, type JsonStore } from './json-store';
 
 /**
- * Elenco delle gift card emesse, condiviso da pagamenti con carta (Stripe) e con bonifico / TWINT:
- * un record per codice con ordine, stato ed e-mail già inviate. È la fonte di verità per Marco
- * (pagina di gestione) e garantisce che ogni e-mail parta una volta sola. Solo lato server.
+ * List of issued gift cards, shared by card (Stripe) and bank transfer / TWINT payments: one record
+ * per code with order, status and emails already sent. It is the source of truth for Marco
+ * (management page) and guarantees that each email is sent only once. Server only.
  */
 
-/** `pending`: ordine con bonifico / TWINT in attesa di pagamento. `redeemed`: cena già prenotata e usata. */
+/**
+ * `pending`: bank transfer / TWINT order awaiting payment. `redeemed`: dinner already booked and
+ * used.
+ */
 export type VoucherStatus = 'pending' | 'paid' | 'redeemed';
 
 export type VoucherSource = 'stripe' | 'transfer';
 
-/** Destinatari delle e-mail della gift card, nell'ordine di invio. */
+/** Recipients of the gift card emails, in sending order. */
 export const VOUCHER_EMAILS = ['recipient', 'buyer', 'chef'] as const;
 export type VoucherEmail = (typeof VOUCHER_EMAILS)[number];
 
@@ -22,22 +25,22 @@ export interface VoucherRecord {
   order: GiftCardOrder;
   source: VoucherSource;
   status: VoucherStatus;
-  /** Momento dell'ordine (ISO). */
+  /** Time of the order (ISO). */
   createdAt: string;
-  /** Scadenza della gift card (ISO). */
+  /** Gift card expiry (ISO). */
   expires: string;
   paidAt?: string;
   redeemedAt?: string;
-  /** Riferimento del pagamento: id della Checkout Session di Stripe. */
+  /** Payment reference: id of the Stripe Checkout Session. */
   paymentRef?: string;
   /**
-   * Stato degli invii: data ISO dell'invio riuscito, oppure `sending:<ISO>` mentre un invio è in
-   * corso (prenotato da una richiesta, così un'altra contemporanea non lo ripete).
+   * Sending state: ISO date of the successful send, or `sending:<ISO>` while a send is in progress
+   * (claimed by a request, so that a simultaneous one does not repeat it).
    */
   emails: Partial<Record<VoucherEmail, string>>;
 }
 
-/** Nome dell'archivio su Netlify Blobs (e della cartella in sviluppo). */
+/** Name of the store on Netlify Blobs (and of the folder in development). */
 const STORE_NAME = 'gift-cards';
 
 export const voucherStore = () => namedJsonStore(STORE_NAME);
@@ -45,7 +48,7 @@ export const voucherStore = () => namedJsonStore(STORE_NAME);
 const voucherKey = (code: string) => `voucher/${code}`;
 const stripeKey = (sessionId: string) => `stripe/${sessionId}`;
 
-/** Codice come lo digita Marco: maiuscolo, senza spazi, con il prefisso `MR-` anche se omesso. */
+/** Code as typed by Marco: uppercase, without spaces, with the `MR-` prefix even if omitted. */
 export function normalizeVoucherCode(input: string): string {
   const compact = input.toUpperCase().replaceAll(/\s+/g, '');
   const bare = compact.startsWith('MR-') ? compact.slice(3) : compact;
@@ -57,7 +60,7 @@ export async function getVoucher(store: JsonStore, code: string): Promise<Vouche
   return (await store.get<VoucherRecord>(voucherKey(code)))?.value ?? null;
 }
 
-/** Tutte le gift card, dalle più recenti (per la pagina di gestione: sono poche decine l'anno). */
+/** All gift cards, newest first (for the management page: a few dozen a year). */
 export async function listVouchers(store: JsonStore): Promise<VoucherRecord[]> {
   const keys = await store.list('voucher/');
   const records = await Promise.all(keys.map(async (key) => (await store.get<VoucherRecord>(key))?.value ?? null));
@@ -66,12 +69,12 @@ export async function listVouchers(store: JsonStore): Promise<VoucherRecord[]> {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-/** Tentativi di una modifica quando un'altra richiesta scrive lo stesso record nello stesso istante. */
+/** Attempts at a change when another request writes the same record at the same instant. */
 const MAX_ATTEMPTS = 5;
 
 /**
- * Applica `change` al record letto da ultimo, ripetendo se nel frattempo è cambiato. `change`
- * restituisce il record modificato, oppure `null` se non c'è nulla da fare (`changed: false`).
+ * Applies `change` to the latest record read, retrying if it changed in the meantime. `change`
+ * returns the modified record, or `null` if there is nothing to do (`changed: false`).
  */
 export async function updateVoucher(
   store: JsonStore,
@@ -85,10 +88,12 @@ export async function updateVoucher(
     if (!next) return { record: current.value, changed: false };
     if (await store.replace(voucherKey(code), next, current.etag)) return { record: next, changed: true };
   }
-  throw new Error(`Gift card ${code}: troppe modifiche contemporanee.`);
+  throw new Error(`Gift card ${code}: too many simultaneous changes.`);
 }
 
-/** Salva un nuovo record con un codice libero (in caso di doppione, molto raro, ne genera un altro). */
+/**
+ * Saves a new record with a free code (in the very rare case of a duplicate, generates another).
+ */
 async function createWithFreshCode(
   store: JsonStore,
   build: (code: string) => VoucherRecord,
@@ -98,10 +103,10 @@ async function createWithFreshCode(
     const record = build(generateVoucherCode(random));
     if (await store.create(voucherKey(record.code), record)) return record;
   }
-  throw new Error('Impossibile generare un codice gift card libero.');
+  throw new Error('Could not generate a free gift card code.');
 }
 
-/** Ordine con bonifico / TWINT: gift card registrata in attesa del pagamento. */
+/** Bank transfer / TWINT order: gift card recorded as awaiting payment. */
 export function createPendingVoucher(
   store: JsonStore,
   order: GiftCardOrder,
@@ -123,16 +128,16 @@ export function createPendingVoucher(
   );
 }
 
-/** Ordine annullato prima di partire (es. e-mail con i dati di pagamento non inviate). */
+/** Order canceled before it starts (e.g. payment details email not sent). */
 export async function deleteVoucher(store: JsonStore, code: string): Promise<void> {
   await store.delete(voucherKey(code));
 }
 
 /**
- * Gift card di una Checkout Session pagata: la crea alla prima consegna e la ritrova ai tentativi
- * successivi di Stripe. Prima si scrive (una volta sola) il collegamento sessione → codice: se due
- * eventi arrivano insieme vince il primo e l'altro usa lo stesso codice; un tentativo interrotto a
- * metà riprende dallo stesso codice, senza lasciare gift card orfane.
+ * Gift card of a paid Checkout Session: created on the first delivery and found again on later
+ * Stripe attempts. The session → code link is written first (only once): if two events arrive
+ * together the first one wins and the other uses the same code; an attempt interrupted halfway
+ * resumes with the same code, leaving no orphan gift cards.
  */
 export async function voucherForStripeSession(
   store: JsonStore,
@@ -150,7 +155,7 @@ export async function voucherForStripeSession(
     code = (await store.create(stripeKey(sessionId), { code: candidate }))
       ? candidate
       : (await store.get<{ code: string }>(stripeKey(sessionId)))?.value.code;
-    if (!code) throw new Error(`Gift card della sessione ${sessionId}: collegamento non leggibile.`);
+    if (!code) throw new Error(`Gift card for session ${sessionId}: link not readable.`);
   }
 
   const record: VoucherRecord = {
@@ -167,22 +172,22 @@ export async function voucherForStripeSession(
   if (await store.create(voucherKey(code), record)) return record;
   const existing = await getVoucher(store, code);
   if (existing?.paymentRef === sessionId) return existing;
-  throw new Error(`Gift card ${code}: codice già usato da un altro ordine.`);
+  throw new Error(`Gift card ${code}: code already used by another order.`);
 }
 
-/** Oltre questo tempo un invio «in corso» si considera interrotto e si può ripetere. */
+/** Beyond this time a send "in progress" is considered interrupted and can be repeated. */
 export const SENDING_TIMEOUT_MS = 10 * 60 * 1000;
 
 const SENDING = 'sending:';
 
-/** Vero se l'e-mail è già partita o un invio è in corso da poco. */
+/** True if the email has already been sent or a send started recently. */
 function emailTaken(state: string | undefined, now: Date): boolean {
   if (!state) return false;
   if (!state.startsWith(SENDING)) return true;
   return now.getTime() - new Date(state.slice(SENDING.length)).getTime() < SENDING_TIMEOUT_MS;
 }
 
-/** Vero se tutte le e-mail previste per la gift card sono già partite. */
+/** True if all the emails expected for the gift card have already been sent. */
 export function allEmailsSent(record: VoucherRecord): boolean {
   return VOUCHER_EMAILS.every(
     (kind) =>
@@ -192,10 +197,10 @@ export function allEmailsSent(record: VoucherRecord): boolean {
 }
 
 /**
- * Invia le e-mail della gift card non ancora partite, ognuna una volta sola: prima la «prenota» nel
- * record (scrittura condizionale), poi la invia e la segna come inviata. Se l'invio fallisce la
- * prenotazione viene tolta e l'errore risale, così un nuovo tentativo riparte da quella e-mail.
- * Restituisce gli indirizzi a cui l'e-mail è partita in questa chiamata.
+ * Sends the gift card emails not yet sent, each only once: first it "claims" the email in the
+ * record (conditional write), then sends it and marks it as sent. If the send fails the claim is
+ * removed and the error propagates, so a new attempt restarts from that email. Returns the
+ * addresses the email was sent to in this call.
  */
 export async function sendVoucherEmailsOnce(
   store: JsonStore,
@@ -235,21 +240,21 @@ export async function sendVoucherEmailsOnce(
   return sentTo;
 }
 
-/** Pagamento con bonifico / TWINT ricevuto: `pending` → `paid`. Già pagata: nessun cambiamento. */
+/** Bank transfer / TWINT payment received: `pending` → `paid`. Already paid: no change. */
 export function markVoucherPaid(store: JsonStore, code: string, now: Date) {
   return updateVoucher(store, code, (record) =>
     record.status === 'pending' ? { ...record, status: 'paid', paidAt: now.toISOString() } : null,
   );
 }
 
-/** Cena fatta: `paid` → `redeemed`. Solo per gift card pagate. */
+/** Dinner done: `paid` → `redeemed`. Only for paid gift cards. */
 export function redeemVoucher(store: JsonStore, code: string, now: Date) {
   return updateVoucher(store, code, (record) =>
     record.status === 'paid' ? { ...record, status: 'redeemed', redeemedAt: now.toISOString() } : null,
   );
 }
 
-/** Annulla un «usata» segnato per errore: `redeemed` → `paid`. */
+/** Undoes a "used" mark set by mistake: `redeemed` → `paid`. */
 export function unredeemVoucher(store: JsonStore, code: string) {
   return updateVoucher(store, code, (record) => {
     if (record.status !== 'redeemed') return null;

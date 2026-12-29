@@ -3,8 +3,8 @@
 }
 
 /*
- * Colonna stretta e centrata, larga quanto il modulo (820px, vedi QuoteForm); vale sia per
- * il pannello di vetro sia per la colonna `.wrap` all'interno, che ereditano `--wrap-max`.
+ * Narrow centered column, as wide as the form (820px, see QuoteForm); applies both to the glass
+ * panel and to the `.wrap` column inside it, which inherit `--wrap-max`.
  */
 .column {
   --wrap-max: calc(820px + var(--wrap-pad-left) + var(--wrap-pad-right));

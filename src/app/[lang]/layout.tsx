@@ -8,21 +8,20 @@ import { getDictionary } from '@/lib/i18n/get-dictionary';
 import { pagePath } from '@/lib/i18n/paths';
 import '../globals.css';
 
-/** Parametri del segmento `[lang]`: in Next.js 16 `params` è una Promise. */
+/** Parameters of the `[lang]` segment: in Next.js 16 `params` is a Promise. */
 type LangParams = Promise<{ lang: string }>;
 
-/** Solo `/it` ed `/en` vengono generate in Build. */
+/** Only `/it` and `/en` are generated at build time. */
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
 
-/** Ogni altro valore del segmento produce 404 tramite `global-not-found.tsx`. */
+/** Any other value of the segment returns 404 through `global-not-found.tsx`. */
 export const dynamicParams = false;
 
 /**
- * Root layout comune a tutte le pagine: `<html lang>` nella lingua della pagina e piè di
- * pagina. L'intestazione è nelle singole pagine perché il
- * Selettore_Lingua deve conoscere la pagina corrente.
+ * Root layout shared by all pages: `<html lang>` in the page language and the footer. The header is
+ * in the individual pages because the language switcher must know the current page.
  */
 export default async function RootLayout({
   children,
@@ -32,7 +31,7 @@ export default async function RootLayout({
   params: LangParams;
 }) {
   const { lang } = await params;
-  // Difesa aggiuntiva oltre a `dynamicParams = false`.
+  // Extra safeguard on top of `dynamicParams = false`.
   if (!isLocale(lang)) notFound();
   const dict = getDictionary(lang);
 

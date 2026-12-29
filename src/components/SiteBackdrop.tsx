@@ -2,8 +2,8 @@ import Image from 'next/image';
 import bg from '@assets/bg.webp';
 
 /**
- * Foto fissa dietro tutto il sito (dalla bozza originale): le sezioni «vetro» sopra la lasciano
- * intravedere sfocata, e tra una sezione e l'altra resta visibile. Decorativa.
+ * Fixed photo behind the whole site (from the original draft): the "glass" sections above let it
+ * show through blurred, and it stays visible between one section and the next. Decorative.
  */
 export function SiteBackdrop() {
   return (

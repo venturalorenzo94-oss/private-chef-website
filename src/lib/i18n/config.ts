@@ -1,18 +1,18 @@
-/** Lingue supportate dal sito, nell'ordine di preferenza. */
+/** Languages supported by the site, in order of preference. */
 export const locales = ['it', 'en'] as const;
 
 export type Locale = (typeof locales)[number];
 
-/** Lingua predefinita, usata come fallback nella negoziazione. */
+/** Default language, used as a fallback in the negotiation. */
 export const defaultLocale: Locale = 'it';
 
-/** Nome del sito: non tradotto (criterio 5.7). */
+/** Site name: not translated (criterion 5.7). */
 export const SITE_NAME = 'Marco Rossi Chef Privato';
 
-/** Valori per `og:locale` per ciascuna lingua. */
+/** `og:locale` values for each language. */
 export const ogLocales: Record<Locale, string> = { it: 'it_IT', en: 'en_US' };
 
-/** Vero solo per i codici esatti delle lingue supportate (`it`, `en`). */
+/** True only for the exact codes of the supported languages (`it`, `en`). */
 export function isLocale(value: unknown): value is Locale {
   return typeof value === 'string' && (locales as readonly string[]).includes(value);
 }

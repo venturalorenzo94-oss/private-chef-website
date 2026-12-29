@@ -1,24 +1,24 @@
-/** Fascia di distanza dalla sede (in linea d'aria) con il relativo supplemento di trasferta. */
+/** Distance tier from the base (straight line) with its travel surcharge. */
 export interface TravelFeeTier {
-  /** Limite superiore della fascia, in km (incluso). */
+  /** Upper limit of the tier, in km (inclusive). */
   upToKm: number;
-  /** Supplemento in euro / franchi per la serata. */
+  /** Surcharge in euros / francs for the evening. */
   fee: number;
 }
 
 /**
- * Fasce del supplemento di trasferta per la cena privata, in ordine di distanza crescente.
- * La trasferta entro 40 km dalla sede (Via Motta 28, Chiasso) è inclusa nei prezzi.
+ * Travel surcharge tiers for private dinners, in increasing order of distance. Travel within 40 km
+ * of the base (Via Motta 28, Chiasso) is included in the prices.
  *
- * In lavorazione: le tariffe oltre i 40 km sono da definire con Marco. Finché la lista è vuota
- * il calcolatore mostra solo la distanza e avvisa che l'importo arriverà con il preventivo.
- * Esempio di formato: `[{ upToKm: 40, fee: 0 }, { upToKm: 60, fee: 30 }, { upToKm: 100, fee: 60 }]`.
+ * Work in progress: the rates beyond 40 km are to be defined with Marco. While the list is empty
+ * the calculator only shows the distance and says that the amount will come with the quote. Example
+ * format: `[{ upToKm: 40, fee: 0 }, { upToKm: 60, fee: 30 }, { upToKm: 100, fee: 60 }]`.
  */
 export const TRAVEL_FEE_TIERS: readonly TravelFeeTier[] = [];
 
 /**
- * Supplemento di trasferta per una distanza, oppure `null` se non è calcolabile: tariffe non
- * ancora definite o distanza oltre l'ultima fascia (costo da concordare).
+ * Travel surcharge for a distance, or `null` if it cannot be calculated: rates not defined yet or
+ * distance beyond the last tier (cost to be agreed).
  */
 export function travelFee(km: number, tiers: readonly TravelFeeTier[] = TRAVEL_FEE_TIERS): number | null {
   if (!Number.isFinite(km) || km < 0) return null;

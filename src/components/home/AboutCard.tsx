@@ -12,7 +12,7 @@ export interface AboutCardProps {
   content: Dictionary['aboutCard'];
 }
 
-/** Scheda in vetro verso la pagina «Chi sono», con la foto scontornata di Marco. */
+/** Glass card leading to the About page, with Marco's cut-out photo. */
 export function AboutCard({ lang, content }: Readonly<AboutCardProps>) {
   return (
     <Link href={pagePath(lang, 'about')} className={`band ${styles.card}`}>

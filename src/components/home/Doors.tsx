@@ -11,8 +11,8 @@ export interface DoorsProps {
 }
 
 /**
- * Due metà a tutta larghezza: Gift card (nero) e Preventivo (crema). Il blocco colorato è
- * fermo, entra solo il contenuto, allineato alla colonna `.wrap` delle altre sezioni.
+ * Two full-width halves: Gift card (black) and Quote (cream). The colored block is still, only the
+ * content enters, aligned with the `.wrap` column of the other sections.
  */
 export function Doors({ lang, content }: Readonly<DoorsProps>) {
   const doors = [

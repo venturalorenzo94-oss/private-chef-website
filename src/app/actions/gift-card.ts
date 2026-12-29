@@ -20,10 +20,11 @@ export interface CheckoutState {
 }
 
 /**
- * Crea la Checkout Session di Stripe per la gift card richiesta e porta l'utente al pagamento.
- * L'importo è calcolato qui dal pacchetto scelto e dal numero di persone (prezzo a persona ×
- * persone), la valuta è validata: il browser non può decidere quanto si paga.
- * Raggiungibile anche con POST diretti: tutto ciò che arriva dal browser viene validato qui.
+ * Creates the Stripe Checkout Session for the requested gift card and takes the user to the
+ * payment. The amount is calculated here from the chosen package and the number of people (price
+ * per person × people) and the currency is validated: the browser cannot decide how much is paid.
+ * Can also be reached with direct POST requests: everything coming from the browser is validated
+ * here.
  */
 export async function startGiftCardCheckout(_prev: CheckoutState, formData: FormData): Promise<CheckoutState> {
   const langValue = formData.get('lang');
@@ -36,7 +37,7 @@ export async function startGiftCardCheckout(_prev: CheckoutState, formData: Form
 
   const stripe = getStripe();
   if (!stripe) {
-    console.error('[gift card] STRIPE_SECRET_KEY non impostata: pagamento non disponibile.');
+    console.error('[gift card] STRIPE_SECRET_KEY not set: payment unavailable.');
     return { status: 'unavailable', invalid: [] };
   }
 
@@ -68,11 +69,11 @@ export async function startGiftCardCheckout(_prev: CheckoutState, formData: Form
     });
     url = session.url;
   } catch (error) {
-    console.error('[gift card] creazione della sessione di pagamento non riuscita', error);
+    console.error('[gift card] creating the payment session failed', error);
     return { status: 'unavailable', invalid: [] };
   }
   if (!url) return { status: 'unavailable', invalid: [] };
 
-  // Fuori dal try: `redirect` funziona lanciando un'eccezione.
+  // Outside the try: `redirect` works by throwing an exception.
   redirect(url);
 }

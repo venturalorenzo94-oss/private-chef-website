@@ -40,14 +40,14 @@ describe('POST /api/stripe/webhook', () => {
   afterAll(() => vi.unstubAllEnvs());
   beforeEach(() => fulfillGiftCard.mockClear());
 
-  it('rifiuta firme non valide', async () => {
+  it('rejects invalid signatures', async () => {
     const { POST } = await import('@/app/api/stripe/webhook/route');
     const response = await POST(signedRequest(completed, 'whsec_altro'));
     expect(response.status).toBe(400);
     expect(fulfillGiftCard).not.toHaveBeenCalled();
   });
 
-  it('consegna la gift card per un pagamento completato', async () => {
+  it('delivers the gift card for a completed payment', async () => {
     const { POST } = await import('@/app/api/stripe/webhook/route');
     const response = await POST(signedRequest(completed));
     expect(response.status).toBe(200);
@@ -57,15 +57,15 @@ describe('POST /api/stripe/webhook', () => {
     );
   });
 
-  it('ignora gli altri eventi', async () => {
+  it('ignores other events', async () => {
     const { POST } = await import('@/app/api/stripe/webhook/route');
     const response = await POST(signedRequest({ ...completed, type: 'customer.created' }));
     expect(response.status).toBe(204);
     expect(fulfillGiftCard).not.toHaveBeenCalled();
   });
 
-  it('risponde 500 se la consegna fallisce, così Stripe riprova', async () => {
-    fulfillGiftCard.mockRejectedValueOnce(new Error('Resend giù'));
+  it('returns 500 if delivery fails, so Stripe retries', async () => {
+    fulfillGiftCard.mockRejectedValueOnce(new Error('Resend down'));
     const { POST } = await import('@/app/api/stripe/webhook/route');
     const response = await POST(signedRequest(completed));
     expect(response.status).toBe(500);

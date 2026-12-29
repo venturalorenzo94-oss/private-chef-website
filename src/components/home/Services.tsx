@@ -13,7 +13,7 @@ export interface ServicesProps {
   content: Dictionary['services'];
 }
 
-/** Lista editoriale dei servizi: ogni voce porta alla pagina del servizio (stesso ordine). */
+/** Editorial list of services: each item leads to the service page (same order). */
 export function Services({ lang, content }: Readonly<ServicesProps>) {
   return (
     <section className={`band-tint ${styles.services}`} id="servizi">

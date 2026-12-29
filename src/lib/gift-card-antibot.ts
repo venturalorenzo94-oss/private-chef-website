@@ -1,16 +1,16 @@
 /**
- * Trappola anti-bot del modulo gift card: un campo nascosto che solo i bot compilano e il tempo
- * di compilazione misurato nel browser. Senza dipendenze dal server: lo usa anche il modulo.
+ * Anti-bot trap of the gift card form: a hidden field that only bots fill in, and the time taken to
+ * fill in the form, measured in the browser. No server dependencies: the form uses it too.
  */
 
-/** Campo trappola: nascosto agli utenti, i bot che compilano tutto lo riempiono. */
+/** Trap field: hidden from users, filled in by bots that complete everything. */
 export const HONEYPOT_FIELD = 'website';
-/** Millisecondi trascorsi tra l'apertura della pagina e l'invio, misurati nel browser. */
+/** Milliseconds between opening the page and submitting, measured in the browser. */
 export const ELAPSED_FIELD = 'elapsed';
-/** Sotto questo tempo nessuno compila davvero il modulo (pacchetto, persone, nomi, e-mail, città). */
+/** Below this time nobody really fills in the form (package, people, names, email, city). */
 export const MIN_FILL_MS = 3000;
 
-/** Vero se l'invio sembra automatico: campo trappola compilato o modulo inviato troppo in fretta. */
+/** True if the submission looks automated: trap field filled in or form submitted too quickly. */
 export function isLikelyBot(formData: FormData): boolean {
   if (String(formData.get(HONEYPOT_FIELD) ?? '') !== '') return true;
   const elapsed = Number(formData.get(ELAPSED_FIELD));

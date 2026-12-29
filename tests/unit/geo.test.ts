@@ -2,17 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { distanceKm, formatDistanceKm, parsePhotonResponse } from '@/lib/geo';
 
 describe('distanceKm', () => {
-  it('è zero per lo stesso punto', () => {
+  it('is zero for the same point', () => {
     expect(distanceKm({ lat: 45, lng: 9 }, { lat: 45, lng: 9 })).toBe(0);
   });
 
-  it('Milano–Roma ≈ 477 km in linea d’aria', () => {
+  it('Milan–Rome ≈ 477 km in a straight line', () => {
     const km = distanceKm({ lat: 45.4642, lng: 9.19 }, { lat: 41.9028, lng: 12.4964 });
     expect(km).toBeGreaterThan(470);
     expect(km).toBeLessThan(485);
   });
 
-  it('è simmetrica', () => {
+  it('is symmetric', () => {
     const a = { lat: 40.85, lng: 14.27 };
     const b = { lat: 38.12, lng: 13.36 };
     expect(distanceKm(a, b)).toBeCloseTo(distanceKm(b, a), 9);
@@ -20,14 +20,14 @@ describe('distanceKm', () => {
 });
 
 describe('formatDistanceKm', () => {
-  it('usa un decimale sotto i 10 km e nessuno oltre', () => {
+  it('uses one decimal below 10 km and none above', () => {
     expect(formatDistanceKm(3.456, 'it')).toBe('3,5');
     expect(formatDistanceKm(123.6, 'en')).toBe('124');
   });
 });
 
 describe('parsePhotonResponse', () => {
-  it('estrae etichette e coordinate e scarta duplicati e risultati senza coordinate', () => {
+  it('extracts labels and coordinates and drops duplicates and results without coordinates', () => {
     const feature = {
       geometry: { coordinates: [9.19, 45.46] },
       properties: {
@@ -55,7 +55,7 @@ describe('parsePhotonResponse', () => {
     ]);
   });
 
-  it('usa via e civico quando manca il nome', () => {
+  it('uses street and house number when the name is missing', () => {
     const [s] = parsePhotonResponse({
       features: [
         { geometry: { coordinates: [12.5, 41.9] }, properties: { street: 'Via Roma', housenumber: '1', city: 'Roma' } },
@@ -65,7 +65,7 @@ describe('parsePhotonResponse', () => {
     expect(s.secondary).toBe('Roma');
   });
 
-  it('restituisce una lista vuota per risposte non valide', () => {
+  it('returns an empty list for invalid responses', () => {
     expect(parsePhotonResponse(null)).toEqual([]);
     expect(parsePhotonResponse({})).toEqual([]);
   });

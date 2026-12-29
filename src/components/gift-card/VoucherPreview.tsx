@@ -11,28 +11,30 @@ import type { Locale } from '@/lib/i18n/config';
 import type { Dictionary } from '@/lib/i18n/get-dictionary';
 import styles from './VoucherPreview.module.css';
 
-/** Valori del modulo così come sono, campo per campo (anche incompleti). */
+/** Form values as they are, field by field (even incomplete). */
 export type VoucherDraft = Partial<Record<string, string>>;
 
 export interface VoucherPreviewProps {
   lang: Locale;
   draft: VoucherDraft;
   content: Dictionary['giftCard'];
-  /** Titolo sopra la gift card; predefinito «Anteprima della tua gift card». */
+  /** Title above the gift card; defaults to the "Preview of your gift card" text. */
   label?: string;
-  /** Immagine caricata subito (anteprima in cima); `false` per quella di riepilogo, più in basso. */
+  /** Image loaded immediately (preview at the top); `false` for the summary one, further down. */
   preload?: boolean;
 }
 
-/** Grafica di ogni pacchetto: nome e menù sono già stampati, si scrivono solo nomi e scadenza. */
+/**
+ * Artwork of each package: name and menu are already printed, only names and expiry are written.
+ */
 const ART: Record<GiftCardPackage, StaticImageData> = {
   essential: essentialArt,
   signature: signatureArt,
   prestige: prestigeArt,
 };
 
-// Data di oggi letta solo nel browser: la pagina è generata in Build, quindi lato server
-// (e nel primo render) la scadenza resta vuota, senza differenze di idratazione.
+// Today's date read only in the browser: the page is generated at build time, so on the server (and
+// in the first render) the expiry stays empty, with no hydration mismatch.
 const subscribe = () => () => {};
 const getToday = () => new Date().toDateString();
 const getServerToday = () => '';
@@ -40,11 +42,11 @@ const getServerToday = () => '';
 const freeText = (value: string | undefined) => printableText(value ?? '').slice(0, 100);
 
 /**
- * Anteprima della gift card, aggiornata mentre si compila il modulo: la grafica del pacchetto
- * scelto (Essential, Signature, Prestige) con scritti sopra mittente (DA), destinatario (PER) e
- * data di scadenza. Le posizioni sono in pixel della grafica (945×623) convertiti in percentuali
- * nel CSS. Finché i nomi non sono scritti i riquadri restano vuoti. Decorativa per i lettori di schermo:
- * le informazioni sono già nei campi del modulo.
+ * Gift card preview, updated while the form is filled in: the artwork of the chosen package
+ * (Essential, Signature, Prestige) with the sender (FROM), recipient (TO) and expiry date written
+ * on top. Positions are in artwork pixels (945×623) converted to percentages in the CSS. Until the
+ * names are entered the boxes stay empty. Decorative for screen readers: the information is already
+ * in the form fields.
  */
 export function VoucherPreview({ lang, draft, content, label, preload = true }: Readonly<VoucherPreviewProps>) {
   const today = useSyncExternalStore(subscribe, getToday, getServerToday);

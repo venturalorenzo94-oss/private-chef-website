@@ -4,10 +4,10 @@ import type { FulfillmentDeps } from './gift-card-fulfillment';
 import { loadGiftCardLogo } from './gift-card-logo';
 import { voucherStore } from './gift-card-vouchers';
 
-/** Solo lato server: la chiave segreta non deve mai arrivare al browser. */
+/** Server only: the secret key must never reach the browser. */
 let client: Stripe | null = null;
 
-/** Client Stripe, o `null` se `STRIPE_SECRET_KEY` non è impostata (pagamenti non disponibili). */
+/** Stripe client, or `null` if `STRIPE_SECRET_KEY` is not set (payments unavailable). */
 export function getStripe(): Stripe | null {
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key) return null;
@@ -15,7 +15,7 @@ export function getStripe(): Stripe | null {
   return client;
 }
 
-/** Dipendenze reali della consegna gift card: elenco delle gift card, Stripe, e-mail con Resend. */
+/** Real dependencies of the gift card delivery: gift card list, Stripe, email with Resend. */
 export async function fulfillmentDeps(stripe: Stripe): Promise<FulfillmentDeps> {
   return {
     store: await voucherStore(),

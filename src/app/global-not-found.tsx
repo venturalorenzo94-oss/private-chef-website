@@ -1,7 +1,7 @@
-// Pagina 404 globale (flag `experimental.globalNotFound`): gestisce gli URL senza
-// route corrispondente, inclusi i segmenti `[lang]` e gli slug non supportati.
-// Next.js salta i layout e restituisce direttamente questo documento, quindi stili
-// globali e font vanno importati qui. Testi sempre in italiano.
+// Global 404 page (`experimental.globalNotFound` flag): handles URLs with no matching route,
+// including unsupported `[lang]` segments and slugs. Next.js skips the layouts and returns this
+// document directly, so global styles and fonts must be imported here. The text is always in
+// Italian.
 import './globals.css';
 import type { Metadata } from 'next';
 import Image from 'next/image';

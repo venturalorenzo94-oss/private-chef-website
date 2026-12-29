@@ -7,11 +7,11 @@ export type { Dictionary } from './dictionaries/it';
 
 const dictionaries: Record<Locale, Dictionary> = { it, en };
 
-// Validazione a livello di modulo: le pagine sono prerenderizzate in Build, quindi
-// chiavi mancanti o vuote fanno fallire la Build con l'elenco delle chiavi (criterio 2.9).
+// Module-level validation: pages are prerendered at build time, so missing or empty keys make the
+// build fail with the list of keys (criterion 2.9).
 assertValidDictionaries(dictionaries);
 
-/** Restituisce il dizionario della lingua indicata. */
+/** Returns the dictionary of the given language. */
 export function getDictionary(locale: Locale): Dictionary {
   return dictionaries[locale];
 }

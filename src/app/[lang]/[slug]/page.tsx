@@ -14,14 +14,14 @@ import { getBaseUrl } from '@/lib/site-url';
 
 type SubPageParams = Promise<{ lang: string; slug: string }>;
 
-/** Sottopagine con slug localizzati: `/it/preventivo`, `/en/quote`, `/it/cena-privata`, … */
+/** Subpages with localized slugs: `/it/preventivo`, `/en/quote`, `/it/cena-privata`, … */
 export function generateStaticParams({ params }: { params: { lang: string } }) {
   if (!isLocale(params.lang)) return [];
   const lang = params.lang;
   return Object.values(pageSlugs).map((slugs) => ({ slug: slugs[lang] }));
 }
 
-/** Slug non previsti (anche quelli dell'altra lingua) producono 404. */
+/** Unknown slugs (including those of the other language) return 404. */
 export const dynamicParams = false;
 
 async function resolvePage(params: SubPageParams): Promise<{ lang: Locale; page: SubPageKey }> {

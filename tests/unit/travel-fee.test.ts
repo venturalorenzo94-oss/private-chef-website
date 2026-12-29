@@ -8,19 +8,19 @@ const tiers = [
 ];
 
 describe('travelFee', () => {
-  it('senza tariffe definite non calcola nulla (in lavorazione)', () => {
+  it('calculates nothing without defined rates (work in progress)', () => {
     expect(TRAVEL_FEE_TIERS).toEqual([]);
     expect(travelFee(35)).toBeNull();
   });
 
-  it('usa la prima fascia che comprende la distanza, limiti inclusi', () => {
+  it('uses the first tier that includes the distance, limits included', () => {
     expect(travelFee(0, tiers)).toBe(0);
     expect(travelFee(20, tiers)).toBe(0);
     expect(travelFee(20.1, tiers)).toBe(30);
     expect(travelFee(100, tiers)).toBe(60);
   });
 
-  it('oltre l’ultima fascia o con distanze non valide restituisce null', () => {
+  it('returns null beyond the last tier or with invalid distances', () => {
     expect(travelFee(140, tiers)).toBeNull();
     expect(travelFee(-1, tiers)).toBeNull();
     expect(travelFee(Number.NaN, tiers)).toBeNull();

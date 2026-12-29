@@ -11,8 +11,8 @@ export interface PrivacyPageProps {
 }
 
 /**
- * Pagina Privacy, richiamata dal piè di pagina e dai moduli. Finché Marco non fornisce
- * l'informativa mostra un avviso evidenziato come segnaposto.
+ * Privacy page, linked from the footer and the forms. Until Marco provides the policy it shows a
+ * highlighted notice as a placeholder.
  */
 export function PrivacyPage({ lang, dict }: Readonly<PrivacyPageProps>) {
   const content = dict.privacyPage;

@@ -25,28 +25,28 @@ import styles from './QuoteForm.module.css';
 type QuoteContent = Dictionary['quote'];
 type Formulas = Dictionary['servicePage']['menus'];
 
-/** Posizione di «Cena privata» in `event.types`: è la tipologia che cambia il modulo. */
+/** Position of "Private dinner" in `event.types`: it is the type that changes the form. */
 const PRIVATE_DINNER = 0;
 
-/** Posizione di «Chef privato per la tua vacanza»: anche lei ha solo il campo indirizzo. */
+/** Position of "Private chef for your holiday": it also has only the address field. */
 const VACATION = 1;
 
-/** Tipologie (posizioni in `event.types`) che possono durare più giorni: vacanza e matrimonio. */
+/** Types (positions in `event.types`) that can last several days: holiday and wedding. */
 const MULTI_DAY_TYPES: readonly number[] = [1, 2];
 
-/** L'indirizzo ha una bozza propria, gestita da `VenueAutocomplete`. */
+/** The address has its own draft, managed by `VenueAutocomplete`. */
 const DRAFT_SKIP = ['address'] as const;
 
 export interface QuoteFormProps {
   lang: Locale;
   content: QuoteContent;
-  /** Menù con prezzo a persona (pagina Cena privata): le formule della cena privata. */
+  /** Menus with price per person (Private dinner page): the private dinner menu options. */
   formulas: Formulas;
-  /** Nomi dei servizi, per «Altro» quando il servizio di provenienza non ha una tipologia. */
+  /** Service names, for "Other" when the originating service has no matching type. */
   serviceNames: Record<ServicePageKey, string>;
-  /** Numero di Marco: l'invio apre una chat WhatsApp con questo numero. */
+  /** Marco's number: submitting opens a WhatsApp chat with this number. */
   whatsappPhone: string;
-  /** E-mail di Marco, per chi preferisce inviare la richiesta per posta. */
+  /** Marco's email, for those who prefer to send the request by email. */
   email: string;
 }
 
@@ -55,13 +55,13 @@ interface SectionProps {
   title: string;
   children: ReactNode;
   /**
-   * Sezione nascosta e disattivata: i campi conservano la scelta ma non vengono inviati né
-   * validati (es. la formula quando non è selezionata la cena privata).
+   * Hidden and disabled section: the fields keep the choice but are neither submitted nor validated
+   * (e.g. the menu option when private dinner is not selected).
    */
   inactive?: boolean;
 }
 
-/** Sezione numerata del modulo («01», «02», … con `StepNumber`). */
+/** Numbered form section ("01", "02", … with `StepNumber`). */
 function Section({ number, title, children, inactive = false }: Readonly<SectionProps>) {
   return (
     <fieldset className={styles.section} hidden={inactive} disabled={inactive}>
@@ -77,18 +77,18 @@ interface ChipGroupProps {
   name: string;
   type: 'checkbox' | 'radio';
   options: string[];
-  /** Valore dell'opzione «Altro»: se presente, selezionarla mostra un campo di testo. */
+  /** Value of the "Other" option: if present, selecting it shows a text field. */
   other?: string;
   otherLabel?: string;
-  /** Etichetta accessibile del gruppo quando non coincide con la legenda della sezione. */
+  /** Accessible label of the group when it differs from the section legend. */
   label?: string;
-  /** Chiamata con il valore dell'opzione appena selezionata. */
+  /** Called with the value of the option just selected. */
   onSelect?: (value: string) => void;
-  /** Solo radio: preseleziona la prima opzione (predefinito). */
+  /** Radio only: preselects the first option (default). */
   preselectFirst?: boolean;
 }
 
-/** Gruppo di chip (checkbox o radio) con l'eventuale opzione «Altro» e il relativo campo. */
+/** Group of chips (checkbox or radio) with the optional "Other" choice and its field. */
 function ChipGroup({
   name,
   type,
@@ -114,7 +114,7 @@ function ChipGroup({
               value={option}
               defaultChecked={type === 'radio' && preselectFirst && index === 0}
               onChange={(event) => {
-                // Con i radio la selezione di un'altra opzione deseleziona «Altro» senza evento.
+                // With radios, selecting another option deselects "Other" without an event.
                 const form = event.currentTarget.form;
                 const otherInput = form?.querySelector<HTMLInputElement>(
                   `input[name="${name}"][value="${CSS.escape(other ?? '')}"]`,
@@ -137,10 +137,10 @@ function ChipGroup({
   );
 }
 
-/** Messaggio WhatsApp discorsivo con tutti i campi compilati, nella lingua della pagina. */
+/** Conversational WhatsApp message with all the completed fields, in the page language. */
 function buildQuoteMessage(data: FormData, content: QuoteContent, formulas: Formulas, lang: Locale): string {
   const text = (name: string) => String(data.get(name) ?? '').trim();
-  /** Indici delle opzioni scelte; `options.length` è «Altro». */
+  /** Indices of the chosen options; `options.length` is "Other". */
   const choice = (name: string, options: readonly string[]): Choice => {
     const all = [...options, content.other];
     return {
@@ -159,7 +159,7 @@ function buildQuoteMessage(data: FormData, content: QuoteContent, formulas: Form
     month: 'long',
     year: 'numeric',
   });
-  /** Data del campo (`yyyy-mm-dd`) scritta per esteso, o il testo così com'è se non valida. */
+  /** Field date (`yyyy-mm-dd`) written out in full, or the text as it is if invalid. */
   const formatDate = (name: string) => {
     const date = new Date(`${text(name)}T00:00`);
     return Number.isNaN(date.getTime()) ? text(name) : dateFormat.format(date);
@@ -168,9 +168,9 @@ function buildQuoteMessage(data: FormData, content: QuoteContent, formulas: Form
   const serviceChoice = choice('services', services.options);
   const eventType = choice('eventType', event.types);
   const privateDinner = eventType.indices[0] === PRIVATE_DINNER;
-  // Vacanza: anche lei mostra solo il campo indirizzo, senza scelta della location.
+  // Holiday: this too only shows the address field, with no venue choice.
   const addressOnly = privateDinner || eventType.indices[0] === VACATION;
-  // La formula c'è solo per la cena privata (altrimenti i suoi campi non sono nel modulo).
+  // The menu option only exists for private dinners (otherwise its fields are not in the form).
   const formula = formulas.items[Number.parseInt(text('formula'), 10)];
 
   return composeQuoteMessage(
@@ -181,11 +181,11 @@ function buildQuoteMessage(data: FormData, content: QuoteContent, formulas: Form
       phone: text('phone'),
       eventType,
       date: formatDate('date'),
-      // Presente solo per gli eventi di più giorni (altrimenti il campo non è nel modulo).
+      // Only present for multi-day events (otherwise the field is not in the form).
       dateEnd: text('dateEnd') ? formatDate('dateEnd') : '',
       guests: Number(text('guests')),
       budget: text('budget'),
-      // Cena privata o vacanza: c'è solo il campo indirizzo, come con «Ho già una location».
+      // Private dinner or holiday: only the address field, as with "I already have a venue".
       venue: addressOnly ? 0 : (choice('location', location.options).indices[0] ?? null),
       address: text('address'),
       distanceKm: Number.isFinite(km) ? km : null,
@@ -211,8 +211,8 @@ function buildQuoteMessage(data: FormData, content: QuoteContent, formulas: Form
 }
 
 /**
- * Arrivando dalla pagina di un servizio (`?servizio=…`) seleziona la tipologia di evento
- * corrispondente, oppure «Altro» con il nome del servizio se non ce n'è una.
+ * When coming from a service page (`?servizio=…`), selects the matching event type, or "Other" with
+ * the service name if there is none.
  */
 function preselectService(form: HTMLFormElement, lang: Locale, serviceNames: Record<ServicePageKey, string>) {
   const service = serviceFromParam(lang, new URLSearchParams(window.location.search).get(SERVICE_PARAM));
@@ -224,7 +224,7 @@ function preselectService(form: HTMLFormElement, lang: Locale, serviceNames: Rec
     return;
   }
   options[options.length - 1]?.click();
-  // Il campo «Altro» compare dopo il render.
+  // The "Other" field appears after the render.
   window.setTimeout(() => {
     const other = form.querySelector<HTMLInputElement>('input[name="eventType-altro"]');
     if (other && !other.value) other.value = serviceNames[service];
@@ -233,35 +233,35 @@ function preselectService(form: HTMLFormElement, lang: Locale, serviceNames: Rec
 }
 
 /**
- * Modulo Preventivo in sezioni numerate, che cambia con la tipologia di evento. Con la cena
- * privata il budget è disattivato, la location diventa un solo campo indirizzo, sotto i servizi
- * compare la nota sui costi aggiuntivi e si aggiunge la scelta della formula (obbligatoria).
- * Un invio valido apre WhatsApp sulla chat con Marco, con un messaggio che riassume il modulo.
+ * Quote form in numbered sections, which changes with the event type. For a private dinner the
+ * budget is disabled, the venue becomes a single address field, a note on extra costs appears below
+ * the services and the (required) menu option is added. A valid submission opens WhatsApp on the
+ * chat with Marco, with a message summarizing the form.
  */
 export function QuoteForm({ lang, content, formulas, serviceNames, whatsappPhone, email }: Readonly<QuoteFormProps>) {
   const [invalid, setInvalid] = useState<QuoteRequiredField[]>([]);
   const [status, setStatus] = useState(content.status.initial);
-  // La prima opzione («Ho già una location») è preselezionata e abilita il campo indirizzo.
+  // The first option ("I already have a venue") is preselected and enables the address field.
   const [hasVenue, setHasVenue] = useState(true);
-  // Tipologia scelta (posizione in `event.types`, -1 per nessuna o «Altro»).
+  // Chosen type (position in `event.types`, -1 for none or "Other").
   const [eventIndex, setEventIndex] = useState(-1);
   const privateDinner = eventIndex === PRIVATE_DINNER;
-  // Vacanza: la location è solo il campo con il nome/indirizzo, senza scelta radio.
+  // Holiday: the venue is only the name/address field, with no radio choice.
   const vacation = eventIndex === VACATION;
   const addressOnly = privateDinner || vacation;
-  // La casella «più giorni» conserva la scelta anche quando la tipologia non la prevede.
+  // The "several days" checkbox keeps its value even when the type does not support it.
   const [multiDayChecked, setMultiDayChecked] = useState(false);
   const multiDayAllowed = MULTI_DAY_TYPES.includes(eventIndex);
   const multiDay = multiDayAllowed && multiDayChecked;
   const needsAddress = addressOnly || hasVenue;
   const formRef = useRef<HTMLFormElement>(null);
-  // Vero durante il ripristino della bozza: i clic simulati non devono sovrascriverla a metà.
+  // True while restoring the draft: the simulated clicks must not overwrite it halfway through.
   const restoringRef = useRef(true);
   const id = useId();
 
-  // La bozza segue solo il cambio di lingua: un clic sul link dell'altra lingua (`hreflang`)
-  // la segna da riprendere. Ricaricando o lasciando la pagina l'indicazione si toglie, così il
-  // modulo riparte vuoto (al cambio di lingua resta, perché è più recente dell'apertura).
+  // The draft only follows a language change: a click on the other language's link (`hreflang`)
+  // marks it to be resumed. Reloading or leaving the page removes the mark, so the form starts
+  // empty (on a language change it stays, because it is more recent than the page opening).
   useEffect(() => {
     const openedAt = Date.now();
     const onClick = (event: MouseEvent) => {
@@ -279,8 +279,8 @@ export function QuoteForm({ lang, content, formulas, serviceNames, whatsappPhone
     };
   }, []);
 
-  // Dopo un cambio di lingua ripristina la bozza: prima le scelte, poi, dopo il render che
-  // mostra gli eventuali campi «Altro» e la formula, i testi. Altrimenti la cancella.
+  // After a language change, restores the draft: first the choices, then, after the render that
+  // shows any "Other" fields and the menu option, the texts. Otherwise deletes it.
   useEffect(() => {
     const form = formRef.current;
     const draft = loadFormDraft();
@@ -292,15 +292,15 @@ export function QuoteForm({ lang, content, formulas, serviceNames, whatsappPhone
     }
     restoreChoices(form, draft, DRAFT_SKIP);
     const timer = window.setTimeout(() => {
-      // Secondo passaggio: la formula si può scegliere solo dopo il render della cena privata.
+      // Second pass: the menu option can only be chosen after private dinner has rendered.
       restoreChoices(form, draft, DRAFT_SKIP);
       restoreFields(form, draft, DRAFT_SKIP);
       restoringRef.current = false;
-      // Ripresa una volta sola: un successivo ritorno sulla pagina parte da vuoto.
+      // Resumed only once: a later return to the page starts empty.
       endDraftCarry();
     });
     return () => window.clearTimeout(timer);
-    // Dipendenze stabili: lingua e nomi arrivano dalla pagina (server) e non cambiano.
+    // Stable dependencies: language and names come from the page (server) and do not change.
   }, [lang, serviceNames]);
 
   const saveDraft = () => {
@@ -339,19 +339,19 @@ export function QuoteForm({ lang, content, formulas, serviceNames, whatsappPhone
 
     const message = buildQuoteMessage(data, content, formulas, lang);
 
-    // Il pulsante «per e-mail» è un secondo submit: Invio da tastiera usa sempre WhatsApp.
+    // The "by email" button is a second submit: pressing Enter always uses WhatsApp.
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
     if (submitter?.getAttribute('value') === 'email') {
       const name = [text('firstName'), text('lastName')].map((s) => s.trim()).join(' ');
       const subject = content.emailSubject.replace('{name}', name);
-      // mailto apre il programma di posta senza lasciare la pagina.
+      // mailto opens the mail program without leaving the page.
       window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
       setStatus(content.status.sentEmail.replace('{email}', email));
       return;
     }
 
     const url = whatsappUrl(whatsappPhone, message);
-    // Nuova scheda (il modulo resta compilato); se il browser la blocca, si apre qui.
+    // New tab (the form stays filled in); if the browser blocks it, it opens here.
     const tab = window.open(url, '_blank');
     if (tab) tab.opener = null;
     else window.location.href = url;
@@ -361,7 +361,7 @@ export function QuoteForm({ lang, content, formulas, serviceNames, whatsappPhone
   const invalidProps = (name: QuoteRequiredField) => (invalid.includes(name) ? { 'aria-invalid': true as const } : {});
 
   const { client, event, location, services, formula, menu, allergies, source, notes } = content;
-  // Numeri delle sezioni nell'ordine di render: la formula compare solo per la cena privata.
+  // Section numbers in render order: the menu option only appears for private dinners.
   let sectionCount = 0;
   const nextSection = () => ++sectionCount;
 
@@ -426,7 +426,7 @@ export function QuoteForm({ lang, content, formulas, serviceNames, whatsappPhone
           label={event.typeLabel}
           onSelect={(value) => setEventIndex(event.types.indexOf(value))}
         />
-        {/* Solo per vacanza e matrimonio: con la casella la data diventa un intervallo. */}
+        {/* Only for holidays and weddings: with the checkbox the date becomes a range. */}
         <div hidden={!multiDayAllowed}>
           <label className={styles.check}>
             <input
@@ -490,7 +490,8 @@ export function QuoteForm({ lang, content, formulas, serviceNames, whatsappPhone
             {event.budget}
             {privateDinner ? '' : ' *'}
           </label>
-          {/* Disattivato per la cena privata: non viene inviato, il prezzo è quello della formula. */}
+          {/* Disabled for private dinners: it is not submitted, the price is that of the menu
+              option. */}
           <input
             id={fieldId('budget')}
             name="budget"
@@ -502,8 +503,8 @@ export function QuoteForm({ lang, content, formulas, serviceNames, whatsappPhone
         </div>
       </Section>
 
-      {/* Cena privata o vacanza: niente scelta della location, solo l'indirizzo
-          (stesso campo, che conserva il testo). */}
+      {/* Private dinner or holiday: no venue choice, only the address (same field, which keeps
+          its text). */}
       <Section number={nextSection()} title={privateDinner ? location.dinnerTitle : location.title}>
         <div hidden={addressOnly}>
           <ChipGroup
@@ -529,8 +530,8 @@ export function QuoteForm({ lang, content, formulas, serviceNames, whatsappPhone
         </div>
       </Section>
 
-      {/* Sempre presente: cambiando tipologia e tornando alla cena privata la formula resta scelta.
-          Viene prima dei servizi richiesti. */}
+      {/* Always present: when changing type and returning to private dinner, the menu option
+          stays chosen. It comes before the requested services. */}
       <Section number={privateDinner ? nextSection() : 0} title={`${formula.title} *`} inactive={!privateDinner}>
         <div className={`${styles.formulas} ${invalid.includes('formula') ? styles.invalid : ''}`}>
           {formulas.items.map((item, index) => (
@@ -593,7 +594,7 @@ export function QuoteForm({ lang, content, formulas, serviceNames, whatsappPhone
           <input type="checkbox" name="privacy" required {...invalidProps('privacy')} />
           <span>
             {content.privacy} *{' '}
-            {/* Nuova scheda: il modulo compilato resta com'è. */}
+            {/* New tab: the completed form stays as it is. */}
             <a href={pagePath(lang, 'privacy')} target="_blank" rel="noopener">
               {content.privacyLink}
             </a>

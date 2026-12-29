@@ -1,4 +1,4 @@
-/* Pagina di gestione delle gift card (solo per Marco). */
+/* Gift card management page (for Marco only). */
 .page {
   padding-block: clamp(48px, 8vw, 88px);
 }
@@ -106,7 +106,7 @@
   margin: 0 0 14px;
 }
 
-/* La tabella scorre da sola su schermi stretti, senza allargare la pagina. */
+/* The table scrolls on its own on narrow screens, without widening the page. */
 .tableWrap {
   overflow-x: auto;
 }

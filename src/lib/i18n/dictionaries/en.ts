@@ -1,6 +1,6 @@
 import type { Dictionary } from './it';
 
-// Traduzione dei testi italiani: da far rivedere al cliente.
+// Translation of the Italian texts: to be reviewed by the client.
 export const en: Dictionary = {
   meta: {
     home: {

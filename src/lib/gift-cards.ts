@@ -1,7 +1,7 @@
 import { CHEF_BASE, distanceKm, MAX_SERVICE_KM } from './geo';
 import type { Locale } from './i18n/config';
 
-/** Intero casuale crittograficamente sicuro in [0, max), senza distorsione (max ≤ 256). */
+/** Cryptographically secure random integer in [0, max), without bias (max ≤ 256). */
 function randomInt(max: number): number {
   const limit = 256 - (256 % max);
   const byte = new Uint8Array(1);
@@ -10,23 +10,23 @@ function randomInt(max: number): number {
   return byte[0] % max;
 }
 
-/** Numero minimo di persone: la cena è da almeno due. */
+/** Minimum number of people: dinner is for at least two. */
 export const GIFT_CARD_MIN_PEOPLE = 2;
 
-/** Valute accettate (codici ISO in minuscolo, come li vuole Stripe). */
+/** Accepted currencies (lowercase ISO codes, as Stripe wants them). */
 export const GIFT_CARD_CURRENCIES = ['eur', 'chf'] as const;
 export type GiftCardCurrency = (typeof GIFT_CARD_CURRENCIES)[number];
 
-/** Pacchetti della gift card (nomi e descrizioni nei dizionari, `giftCard.packages`). */
+/** Gift card packages (names and descriptions in the dictionaries, `giftCard.packages`). */
 export const GIFT_CARD_PACKAGES = ['essential', 'signature', 'prestige'] as const;
 export type GiftCardPackage = (typeof GIFT_CARD_PACKAGES)[number];
 
 /**
- * Prezzo a persona di ogni pacchetto per valuta, in unità intere (€ e CHF). Sono i menù della
- * pagina Cena privata (`servicePage.menus`): 4 portate, 6 portate, 6 portate con vini. Un test
- * controlla che restino allineati ai prezzi mostrati in quella pagina.
+ * Price per person of each package by currency, in whole units (€ and CHF). They are the menus of
+ * the Private dinner page (`servicePage.menus`): 4 courses, 6 courses, 6 courses with wines. A test
+ * checks that they stay aligned with the prices shown on that page.
  *
- * DA CONFERMARE CON MARCO: i prezzi in CHF sono provvisori (per ora uguali a quelli in euro).
+ * TO CONFIRM WITH MARCO: the CHF prices are provisional (for now the same as the euro ones).
  */
 export const GIFT_CARD_PACKAGE_PRICES: Record<GiftCardPackage, Record<GiftCardCurrency, number>> = {
   essential: { eur: 95, chf: 95 },
@@ -34,30 +34,33 @@ export const GIFT_CARD_PACKAGE_PRICES: Record<GiftCardPackage, Record<GiftCardCu
   prestige: { eur: 230, chf: 230 },
 };
 
-/** Importo minimo e massimo della gift card, in unità intere (es. 50 → 50 € / 50 CHF). */
+/** Minimum and maximum gift card amount, in whole units (e.g. 50 → 50 € / 50 CHF). */
 export const GIFT_CARD_MIN_AMOUNT = 50;
 export const GIFT_CARD_MAX_AMOUNT = 10000;
 
 export const isGiftCardPackage = (value: string): value is GiftCardPackage =>
   GIFT_CARD_PACKAGES.includes(value as GiftCardPackage);
 
-/** Prezzo a persona del pacchetto in centesimi, nella valuta indicata. */
+/** Package price per person in cents, in the given currency. */
 export function packagePrice(pkg: GiftCardPackage, currency: GiftCardCurrency): number {
   return GIFT_CARD_PACKAGE_PRICES[pkg][currency] * 100;
 }
 
-/** Importo della gift card in centesimi: prezzo a persona del pacchetto × persone, nella valuta indicata. */
+/** Gift card amount in cents: package price per person × people, in the given currency. */
 export function giftCardAmount(pkg: GiftCardPackage, people: number, currency: GiftCardCurrency): number {
   return packagePrice(pkg, currency) * people;
 }
 
-/** Validità della gift card dalla data di acquisto. */
+/** Validity of the gift card from the purchase date. */
 export const GIFT_CARD_VALIDITY_MONTHS = 12;
 
-/** Lunghezza massima del messaggio personale: sta in 3 righe sul PDF (e nei 500 caratteri dei metadati Stripe). */
+/**
+ * Maximum length of the personal message: fits in 3 lines on the PDF (and in the 500 characters of
+ * Stripe metadata).
+ */
 export const MESSAGE_MAX_LENGTH = 200;
 
-/** Lunghezza massima del luogo della cena (testo libero). */
+/** Maximum length of the dinner location (free text). */
 export const TEXT_MAX_LENGTH = 80;
 
 export function formatPrice(amount: number, currency: GiftCardCurrency, lang: Locale): string {
@@ -68,27 +71,27 @@ export function formatPrice(amount: number, currency: GiftCardCurrency, lang: Lo
   }).format(amount / 100);
 }
 
-/** Dati dell'acquisto raccolti dal modulo della pagina Gift card. */
+/** Purchase data collected by the form on the Gift card page. */
 export interface GiftCardOrder {
   /**
-   * Pacchetto scelto (Essential, Signature, Prestige). `null` solo per pagamenti avviati prima
-   * dei pacchetti, così la gift card viene comunque emessa.
+   * Chosen package (Essential, Signature, Prestige). `null` only for payments started before
+   * packages existed, so the gift card is still issued.
    */
   package: GiftCardPackage | null;
-  /** Numero di persone a tavola: da 2 in su (il tetto viene dall'importo massimo). */
+  /** Number of people at the table: 2 or more (the cap comes from the maximum amount). */
   people: number;
-  /** Luogo dove si terrà la cena, testo libero. */
+  /** Place where the dinner will be held, free text. */
   venue: string;
   currency: GiftCardCurrency;
-  /** Valore della gift card in centesimi: prezzo a persona del pacchetto × persone. */
+  /** Gift card value in cents: package price per person × people. */
   amount: number;
   buyerName: string;
   buyerEmail: string;
   recipientName: string;
   message: string;
-  /** A chi inviare la gift card: a chi la compra o direttamente a chi la riceve. */
+  /** Who to send the gift card to: the buyer, or directly the recipient. */
   deliverTo: 'buyer' | 'recipient';
-  /** Obbligatoria solo con `deliverTo: 'recipient'`. */
+  /** Required only with `deliverTo: 'recipient'`. */
   recipientEmail: string;
   lang: Locale;
 }
@@ -104,12 +107,12 @@ export type GiftCardOrderField =
   | 'message'
   | 'recipientEmail';
 
-/** Campi del modulo letti dalle azioni (pagamento con carta o con bonifico / TWINT). */
+/** Form fields read by the actions (card or bank transfer / TWINT payment). */
 export const GIFT_CARD_FORM_FIELDS = [
   'package',
   'people',
   'venue',
-  // Coordinate della città scelta tra i suggerimenti (campi nascosti del campo città).
+  // Coordinates of the city chosen from the suggestions (hidden fields of the city field).
   'venue-lat',
   'venue-lng',
   'currency',
@@ -121,23 +124,23 @@ export const GIFT_CARD_FORM_FIELDS = [
   'recipientEmail',
 ] as const;
 
-/** Campi del modulo come testo, pronti per `parseGiftCardOrder`. */
+/** Form fields as text, ready for `parseGiftCardOrder`. */
 export function giftCardFields(formData: FormData): Record<string, string> {
   return Object.fromEntries(GIFT_CARD_FORM_FIELDS.map((name) => [name, String(formData.get(name) ?? '')]));
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** Testo su una riga, senza spazi superflui (i metadati Stripe non amano gli a capo). */
+/** Single-line text, without extra spaces (Stripe metadata does not like line breaks). */
 const oneLine = (value: string) => value.replaceAll(/\s+/g, ' ').trim();
 
-/** Campo di testo libero su una riga, tagliato alla lunghezza massima. */
+/** Single-line free text field, cut to the maximum length. */
 const freeText = (value: string) => oneLine(value).slice(0, TEXT_MAX_LENGTH);
 
 /**
- * Legge e valida i campi del modulo. Restituisce l'ordine normalizzato oppure l'elenco dei campi
- * non validi, nell'ordine del modulo. L'importo (in centesimi) è calcolato qui dal pacchetto e
- * dalle persone, mai preso dal browser: Stripe addebita esattamente questo valore.
+ * Reads and validates the form fields. Returns the normalized order or the list of invalid fields,
+ * in form order. The amount (in cents) is calculated here from the package and the people, never
+ * taken from the browser: Stripe charges exactly this value.
  */
 export function parseGiftCardOrder(
   fields: Record<string, string>,
@@ -149,7 +152,7 @@ export function parseGiftCardOrder(
   const venue = freeText(fields.venue ?? '');
   const lat = Number.parseFloat(fields['venue-lat'] ?? '');
   const lng = Number.parseFloat(fields['venue-lng'] ?? '');
-  // Città scelta tra i suggerimenti (con coordinate) ed entro la zona servita.
+  // City chosen from the suggestions (with coordinates) and within the served area.
   const venueServed =
     Number.isFinite(lat) && Number.isFinite(lng) && distanceKm(CHEF_BASE, { lat, lng }) <= MAX_SERVICE_KM;
   const currency = (fields.currency ?? '').trim().toLowerCase();
@@ -163,7 +166,7 @@ export function parseGiftCardOrder(
   if (!isGiftCardPackage(pkg)) invalid.push('package');
   const peopleOk = Number.isInteger(people) && people >= GIFT_CARD_MIN_PEOPLE;
   const currencyOk = GIFT_CARD_CURRENCIES.includes(currency as GiftCardCurrency);
-  // Troppe persone per l'importo massimo accettato: si segnala il numero di persone.
+  // Too many people for the maximum accepted amount: the number of people is flagged.
   const amount =
     isGiftCardPackage(pkg) && peopleOk
       ? giftCardAmount(pkg, people, currencyOk ? (currency as GiftCardCurrency) : 'eur')
@@ -198,27 +201,27 @@ export function parseGiftCardOrder(
   };
 }
 
-/** Nomi dei pacchetti nella lingua della descrizione (da `giftCard.packages` del dizionario). */
+/** Package names in the language of the description (from the dictionary's `giftCard.packages`). */
 export type GiftCardPackageLabels = Record<GiftCardPackage, { name: string }>;
 
 /**
- * Descrizione della cena, per Stripe, PDF ed e-mail (senza punti finali). I nomi dei pacchetti
- * arrivano dal chiamante: così questo modulo, usato anche nel browser, non importa i dizionari.
+ * Dinner description, for Stripe, PDF and emails (without final periods). Package names come from
+ * the caller: this way this module, also used in the browser, does not import the dictionaries.
  */
 export function orderDescription(order: GiftCardOrder, lang: Locale, packages: GiftCardPackageLabels): string {
   return [peopleLabel(order, lang), orderDetails(order, lang, packages)].filter(Boolean).join(' · ');
 }
 
-/** Parte dell'ordine che compone i dettagli; `amount: null` = valore non ancora indicato (anteprima). */
+/** Part of the order that makes up the details; `amount: null` = value not given yet (preview). */
 export type OrderDetailsInput = Pick<GiftCardOrder, 'venue' | 'currency'> & {
   amount: number | null;
-  /** Assente o `null` per gli ordini precedenti ai pacchetti. */
+  /** Missing or `null` for orders placed before packages existed. */
   package?: GiftCardPackage | null;
 };
 
 /**
- * Dettagli della cena sotto il titolo della gift card: pacchetto, luogo e valore. Senza il numero
- * di persone, che è già il titolo. Le parti vuote vengono saltate.
+ * Dinner details below the gift card title: package, location and value. Without the number of
+ * people, which is already the title. Empty parts are skipped.
  */
 export function orderDetails(order: OrderDetailsInput, lang: Locale, packages: GiftCardPackageLabels): string {
   const pkg = order.package ? packages[order.package].name : '';
@@ -226,13 +229,13 @@ export function orderDetails(order: OrderDetailsInput, lang: Locale, packages: G
   return [pkg, order.venue, price].filter(Boolean).join(' · ');
 }
 
-/** «Cena per 4 persone» nella lingua indicata. */
+/** "Dinner for 4" in the given language. */
 export function peopleLabel(order: Pick<GiftCardOrder, 'people'>, lang: Locale): string {
   const people = order.people.toLocaleString(lang);
   return lang === 'en' ? `Dinner for ${people}` : `Cena per ${people} persone`;
 }
 
-/** Ordine ↔ metadati Stripe (solo stringhe). */
+/** Order ↔ Stripe metadata (strings only). */
 export function orderToMetadata(order: GiftCardOrder): Record<string, string> {
   return {
     package: order.package ?? '',
@@ -266,7 +269,7 @@ export function orderFromMetadata(metadata: Record<string, string> | null | unde
   };
   if (checked.people === null || checked.amount === null || checked.currency === null) return null;
   return {
-    // Pacchetto assente (pagamenti precedenti): la gift card si emette lo stesso.
+    // Missing package (earlier payments): the gift card is issued anyway.
     package: isGiftCardPackage(pkg) ? pkg : null,
     people: checked.people,
     venue: metadata.venue ?? '',
@@ -282,16 +285,16 @@ export function orderFromMetadata(metadata: Record<string, string> | null | unde
   };
 }
 
-/** Alfabeto dei codici: senza 0/O, 1/I/L, per evitare errori di lettura. */
+/** Code alphabet: without 0/O, 1/I/L, to avoid reading errors. */
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
-/** Codice univoco della gift card, es. `MR-7K4P-QX2D` (31⁸ ≈ 850 miliardi di combinazioni). */
+/** Unique gift card code, e.g. `MR-7K4P-QX2D` (31⁸ ≈ 850 billion combinations). */
 export function generateVoucherCode(random: (max: number) => number = randomInt): string {
   const block = () => Array.from({ length: 4 }, () => CODE_ALPHABET[random(CODE_ALPHABET.length)]).join('');
   return `MR-${block()}-${block()}`;
 }
 
-/** Data di scadenza: stessa data, `GIFT_CARD_VALIDITY_MONTHS` mesi dopo l'acquisto. */
+/** Expiry date: same date, `GIFT_CARD_VALIDITY_MONTHS` months after purchase. */
 export function voucherExpiry(purchase: Date): Date {
   const expiry = new Date(purchase);
   expiry.setMonth(expiry.getMonth() + GIFT_CARD_VALIDITY_MONTHS);

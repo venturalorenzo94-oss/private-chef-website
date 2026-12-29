@@ -1,19 +1,22 @@
 import { type Locale } from './config';
 
-/** Pagine dei singoli servizi, nell'ordine della lista Servizi in Home (`services.items`). */
+/**
+ * Pages of the individual services, in the order of the Services list on the home page
+ * (`services.items`).
+ */
 export const servicePages = ['privateChef', 'holidayChef', 'catering', 'corporateEvents', 'cookingClasses'] as const;
 
 export type ServicePageKey = (typeof servicePages)[number];
 
-/** Pagine del sito. `home` è la radice della lingua, le altre hanno uno slug localizzato. */
+/** Site pages. `home` is the language root, the others have a localized slug. */
 export const pages = ['home', 'about', 'quote', 'giftCard', ...servicePages, 'privacy'] as const;
 
 export type PageKey = (typeof pages)[number];
 
-/** Pagine con un proprio segmento di percorso dopo la lingua. */
+/** Pages with their own path segment after the language. */
 export type SubPageKey = Exclude<PageKey, 'home'>;
 
-/** Slug localizzati delle sottopagine, es. `/it/preventivo` e `/en/quote`. */
+/** Localized slugs of the subpages, e.g. `/it/preventivo` and `/en/quote`. */
 export const pageSlugs: Record<SubPageKey, Record<Locale, string>> = {
   about: { it: 'chi-sono', en: 'about' },
   quote: { it: 'preventivo', en: 'quote' },
@@ -30,18 +33,18 @@ export function isServicePage(page: PageKey): page is ServicePageKey {
   return (servicePages as readonly string[]).includes(page);
 }
 
-/** Percorso radice localizzato di una lingua, es. `/it` o `/en`. */
+/** Localized root path of a language, e.g. `/it` or `/en`. */
 export function localizedPath(locale: Locale): `/${Locale}` {
   return `/${locale}`;
 }
 
-/** Percorso di una pagina nella lingua indicata, es. `pagePath('it', 'quote')` → `/it/preventivo`. */
+/** Path of a page in the given language, e.g. `pagePath('it', 'quote')` → `/it/preventivo`. */
 export function pagePath(locale: Locale, page: PageKey): string {
   if (page === 'home') return localizedPath(locale);
   return `${localizedPath(locale)}/${pageSlugs[page][locale]}`;
 }
 
-/** Sottopagina corrispondente a uno slug nella lingua indicata, o `undefined` se non esiste. */
+/** Subpage matching a slug in the given language, or `undefined` if it does not exist. */
 export function pageFromSlug(locale: Locale, slug: string): SubPageKey | undefined {
   return (Object.keys(pageSlugs) as SubPageKey[]).find((page) => pageSlugs[page][locale] === slug);
 }

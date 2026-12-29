@@ -2,37 +2,37 @@ import type { Locale } from './i18n/config';
 import type { Dictionary } from './i18n/get-dictionary';
 import { formatDistanceKm } from './geo';
 
-/** Frasi del messaggio WhatsApp; `{nome}` sono segnaposto. */
+/** Phrases of the WhatsApp message; `{name}` are placeholders. */
 export type MessageTemplates = Dictionary['quote']['message'];
 
 /**
- * Scelte di un gruppo di chip come indici nelle opzioni; l'indice `options.length` è «Altro»,
- * con il testo specificato in `other`.
+ * Choices of a chip group as indices into the options; index `options.length` is "Other", with the
+ * text given in `other`.
  */
 export interface Choice {
   indices: number[];
   other: string;
 }
 
-/** Contenuto del modulo, già letto e normalizzato. */
+/** Form content, already read and normalized. */
 export interface QuoteInfo {
   firstName: string;
   lastName: string;
   email: string;
   phone: string;
   eventType: Choice;
-  /** Data già formattata nella lingua della pagina (data di inizio per più giorni). */
+  /** Date already formatted in the page language (start date for several days). */
   date: string;
-  /** Data di fine già formattata, vuota se l'evento dura un giorno solo. */
+  /** End date already formatted, empty if the event lasts a single day. */
   dateEnd: string;
   guests: number;
   budget: string;
   venue: number | null;
   address: string;
   distanceKm: number | null;
-  /** Formula scelta (solo cena privata), con il prezzo a persona e la valuta. */
+  /** Chosen menu option (private dinner only), with the price per person and the currency. */
   formula: { name: string; price: string; currency: string } | null;
-  /** Servizi come etichette (minuscole dove serve), «Altro» già sostituito dal testo. */
+  /** Services as labels (lowercase where needed), with "Other" already replaced by the text. */
   services: string[];
   menu: number[];
   allergies: string;
@@ -43,10 +43,10 @@ export interface QuoteInfo {
 const fill = (template: string, values: Record<string, string>) =>
   template.replaceAll(/\{(\w+)\}/g, (_, key: string) => values[key] ?? '');
 
-/** Toglie la punteggiatura finale da un testo libero, per inserirlo in una frase. */
+/** Removes final punctuation from free text, to insert it into a sentence. */
 const clause = (text: string) => text.trim().replace(/[\s.!?;:,]+$/u, '');
 
-/** Prima lettera minuscola, ma non per sigle («DJ») o nomi propri tutti maiuscoli. */
+/** Lowercase first letter, but not for acronyms ("DJ") or all-uppercase names. */
 export function lowerFirst(text: string): string {
   return /^\p{Lu}\p{Ll}/u.test(text) ? text[0].toLocaleLowerCase() + text.slice(1) : text;
 }
@@ -54,7 +54,7 @@ export function lowerFirst(text: string): string {
 const list = (lang: Locale, items: string[], type: 'conjunction' | 'disjunction' = 'conjunction') =>
   new Intl.ListFormat(lang, { style: 'long', type }).format(items);
 
-/** Frasi per le opzioni scelte; «Altro» diventa il testo dell'utente (se c'è). */
+/** Phrases for the chosen options; "Other" becomes the user's text (if any). */
 function phrases(choice: Choice, table: readonly string[]): string[] {
   return choice.indices.flatMap((i) => {
     if (i < table.length) return [table[i]];
@@ -64,8 +64,8 @@ function phrases(choice: Choice, table: readonly string[]): string[] {
 }
 
 /**
- * Compone un messaggio discorsivo con tutto il contenuto del modulo, in paragrafi brevi.
- * Le frasi senza dati vengono omesse.
+ * Composes a conversational message with all the form content, in short paragraphs. Sentences
+ * without data are left out.
  */
 export function composeQuoteMessage(info: QuoteInfo, t: MessageTemplates, lang: Locale): string {
   const paragraphs: string[] = [];
@@ -74,7 +74,7 @@ export function composeQuoteMessage(info: QuoteInfo, t: MessageTemplates, lang: 
     if (text) paragraphs.push(text);
   };
 
-  // Evento: tipo, data, ora, invitati.
+  // Event: type, date, time, guests.
   const [type] = info.eventType.indices;
   let event = t.eventFallback;
   if (type !== undefined && type < t.eventTypes.length) event = t.eventTypes[type];
@@ -95,7 +95,7 @@ export function composeQuoteMessage(info: QuoteInfo, t: MessageTemplates, lang: 
     !!clause(info.budget) && fill(t.budget, { budget: clause(info.budget) }),
   );
 
-  // Location.
+  // Venue.
   if (info.venue === 0 && info.address.trim()) {
     const distance =
       info.distanceKm === null ? '' : fill(t.distance, { km: formatDistanceKm(info.distanceKm, lang) });
@@ -104,7 +104,7 @@ export function composeQuoteMessage(info: QuoteInfo, t: MessageTemplates, lang: 
     sentences(t.venueOptions[info.venue]);
   }
 
-  // Formula, servizi e menù.
+  // Menu option, services and menu.
   const menuTogether = info.menu.includes(t.menuOptions.length);
   const menu = info.menu.filter((i) => i < t.menuOptions.length).map((i) => t.menuOptions[i]);
   let menuSentence: string | false = false;
@@ -120,10 +120,10 @@ export function composeQuoteMessage(info: QuoteInfo, t: MessageTemplates, lang: 
     !!clause(info.allergies) && fill(t.allergies, { allergies: clause(info.allergies) }),
   );
 
-  // Note libere, così come sono state scritte.
+  // Free notes, exactly as written.
   if (info.notes.trim()) sentences(fill(t.notes, { notes: info.notes.trim() }));
 
-  // Provenienza e contatti.
+  // Source and contacts.
   const sources = phrases(info.source, t.sources);
   sentences(
     sources.length > 0 && fill(t.source, { list: list(lang, sources) }),

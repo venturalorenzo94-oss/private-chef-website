@@ -18,22 +18,22 @@ import { isLocale } from '@/lib/i18n/config';
 import { getBaseUrl } from '@/lib/site-url';
 import { startGiftCardCheckout } from './gift-card';
 
-/** Esito dell'invio del modulo gift card, per ogni modo di pagamento. */
+/** Result of submitting the gift card form, for every payment method. */
 export type GiftCardFormState =
   | { status: 'idle' | 'invalid' | 'unavailable'; invalid: GiftCardOrderField[] }
-  /** Bonifico / TWINT: troppi ordini oggi (da questo indirizzo o in totale). */
+  /** Bank transfer / TWINT: too many orders today (from this address or in total). */
   | { status: 'limited'; invalid: GiftCardOrderField[] }
-  /** Bonifico / TWINT: dati per il pagamento, mostrati anche nella pagina. */
+  /** Bank transfer / TWINT: payment details, also shown on the page. */
   | { status: 'transfer'; invalid: GiftCardOrderField[]; email: string; lines: Array<[string, string]> };
 
 /**
- * Invio del modulo gift card. Con la carta passa a Stripe (`startGiftCardCheckout`); con bonifico /
- * TWINT valida l'ordine allo stesso modo (importo ricalcolato qui), registra la gift card in attesa
- * di pagamento, invia i dati per il pagamento e manda a Marco il link alla pagina di gestione da
- * cui confermarlo e far partire la gift card.
+ * Submits the gift card form. With a card it hands over to Stripe (`startGiftCardCheckout`); with
+ * bank transfer / TWINT it validates the order the same way (amount recalculated here), records the
+ * gift card as awaiting payment, sends the payment details and gives Marco the link to the
+ * management page, from which he confirms the payment and sends the gift card.
  */
 export async function submitGiftCardOrder(_prev: GiftCardFormState, formData: FormData): Promise<GiftCardFormState> {
-  // Invii automatici (campo trappola compilato o modulo inviato in pochi istanti): nessun effetto.
+  // Automated submissions (trap field filled in, or form sent within moments): no effect.
   if (isLikelyBot(formData)) return { status: 'invalid', invalid: [] };
 
   const method = formData.get('paymentMethod');
@@ -47,12 +47,12 @@ export async function submitGiftCardOrder(_prev: GiftCardFormState, formData: Fo
 
   const secret = orderSecret();
   if (!secret) {
-    console.error('[gift card] GIFT_CARD_SECRET mancante o troppo corta: ordini manuali non disponibili.');
+    console.error('[gift card] GIFT_CARD_SECRET missing or too short: manual orders unavailable.');
     return { status: 'unavailable', invalid: [] };
   }
 
   const now = new Date();
-  // Limite giornaliero: è l'unico percorso che invia e-mail prima del pagamento.
+  // Daily limit: this is the only path that sends emails before payment.
   const limit = await limitOrder(await clientIpHash(secret), now);
   if (limit !== 'ok') return { status: 'limited', invalid: [] };
 
@@ -64,21 +64,22 @@ export async function submitGiftCardOrder(_prev: GiftCardFormState, formData: Fo
     try {
       await sendEmail(transferEmail(data, details));
     } catch (error) {
-      // Chi compra non ha ricevuto i dati di pagamento (né il codice): l'ordine non resta in sospeso.
+      // The buyer did not receive the payment details (nor the code): the order is not left
+      // pending.
       await deleteVoucher(store, data.code).catch(() => undefined);
       throw error;
     }
   } catch (error) {
-    console.error('[gift card] ordine con bonifico non registrato o e-mail a chi compra non inviata', error);
+    console.error('[gift card] bank transfer order not recorded or email to the buyer not sent', error);
     return { status: 'unavailable', invalid: [] };
   }
 
   try {
     await sendEmail(chefOrderEmail(data, `${getBaseUrl()}${adminPagePath(data.code)}`));
   } catch (error) {
-    // Chi compra ha già codice e dati di pagamento: l'ordine resta valido e compare comunque tra
-    // le gift card in attesa nella pagina di gestione di Marco.
-    console.error(`[gift card] notifica a Marco dell'ordine ${data.code} non inviata`, error);
+    // The buyer already has the code and payment details: the order stays valid and still appears
+    // among the pending gift cards on Marco's management page.
+    console.error(`[gift card] notification to Marco for order ${data.code} not sent`, error);
   }
   return {
     status: 'transfer',

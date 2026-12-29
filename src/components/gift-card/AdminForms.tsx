@@ -12,7 +12,7 @@ import {
 } from '@/app/actions/gift-card-admin';
 import styles from './AdminPage.module.css';
 
-/** Password di Marco: la pagina si ricarica da sola dopo l'accesso. */
+/** Marco's password: the page reloads by itself after login. */
 export function AdminLoginForm() {
   const [state, action, pending] = useActionState<AdminLoginState, FormData>(adminLogin, { status: 'idle' });
   return (
@@ -33,7 +33,7 @@ export function AdminLoginForm() {
   );
 }
 
-/** Esce da questo dispositivo. */
+/** Logs out of this device. */
 export function AdminLogoutForm() {
   return (
     <form action={adminLogout}>
@@ -53,15 +53,17 @@ const failures: Partial<Record<VoucherActionState['status'], string>> = {
 interface VoucherActionProps {
   code: string;
   label: string;
-  /** Domanda di conferma prima dell'invio. */
+  /** Confirmation question before submitting. */
   confirm: string;
   action: (state: VoucherActionState, formData: FormData) => Promise<VoucherActionState>;
-  /** Messaggio dopo un'operazione riuscita. */
+  /** Message after a successful operation. */
   done?: (state: VoucherActionState) => string;
   variant?: 'primary' | 'outline';
 }
 
-/** Pulsante di un'azione sulla gift card, con conferma: la pagina si aggiorna con il nuovo stato. */
+/**
+ * Button for an action on the gift card, with confirmation: the page updates with the new status.
+ */
 function VoucherAction({ code, label, confirm, action, done, variant = 'primary' }: Readonly<VoucherActionProps>) {
   const [state, formAction, pending] = useActionState<VoucherActionState, FormData>(action, { status: 'idle' });
   return (
@@ -84,7 +86,7 @@ function VoucherAction({ code, label, confirm, action, done, variant = 'primary'
   );
 }
 
-/** «Pagamento ricevuto» (o e-mail mancanti): invia la gift card, ogni e-mail una volta sola. */
+/** "Payment received" (or missing emails): sends the gift card, each email only once. */
 export function ConfirmPaymentForm({ code, resend }: Readonly<{ code: string; resend: boolean }>) {
   return (
     <VoucherAction
@@ -101,7 +103,7 @@ export function ConfirmPaymentForm({ code, resend }: Readonly<{ code: string; re
   );
 }
 
-/** «Segna come usata», con un avviso in più se la gift card è scaduta. */
+/** "Mark as used", with an extra warning if the gift card has expired. */
 export function RedeemForm({ code, expired }: Readonly<{ code: string; expired: boolean }>) {
   return (
     <VoucherAction
@@ -117,7 +119,7 @@ export function RedeemForm({ code, expired }: Readonly<{ code: string; expired: 
   );
 }
 
-/** Annulla un «usata» segnato per errore. */
+/** Undoes a "used" mark set by mistake. */
 export function UnredeemForm({ code }: Readonly<{ code: string }>) {
   return (
     <VoucherAction

@@ -2,9 +2,9 @@ import { locales, type Locale } from './config';
 
 export interface DictionaryValidationResult {
   ok: boolean;
-  /** Chiavi presenti in un'altra lingua ma assenti in questa. */
+  /** Keys present in another language but missing in this one. */
   missing: Partial<Record<Locale, string[]>>;
-  /** Chiavi con valore non stringa o stringa vuota/solo spazi. */
+  /** Keys whose value is not a string, or is an empty/whitespace-only string. */
   empty: Partial<Record<Locale, string[]>>;
 }
 
@@ -13,9 +13,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * Appiattisce un dizionario annidato in una mappa `percorso puntato → valore foglia`.
- * Gli array usano l'indice come segmento (`cards.items.0.title`).
- * Oggetti e array vuoti non producono chiavi.
+ * Flattens a nested dictionary into a `dotted path → leaf value` map. Arrays use the index as a
+ * segment (`cards.items.0.title`). Empty objects and arrays produce no keys.
  */
 export function flattenKeys(dict: unknown, prefix = ''): Map<string, unknown> {
   const result = new Map<string, unknown>();
@@ -44,8 +43,8 @@ function isNonEmptyString(value: unknown): boolean {
 }
 
 /**
- * Confronta i dizionari di tutte le lingue: per ciascuna riporta le chiavi presenti
- * in un'altra lingua ma assenti in essa e le chiavi con valore vuoto o non testuale.
+ * Compares the dictionaries of all languages: for each one, reports the keys present in another
+ * language but missing in it, and the keys with an empty or non-text value.
  */
 export function validateDictionaries(dicts: Record<Locale, unknown>): DictionaryValidationResult {
   const flat = new Map<Locale, Map<string, unknown>>(
@@ -76,21 +75,21 @@ export function validateDictionaries(dicts: Record<Locale, unknown>): Dictionary
 }
 
 /**
- * Lancia un `Error` con l'elenco delle chiavi mancanti o vuote se i dizionari non sono validi.
- * Esempio: `Dizionari non validi. Chiavi mancanti in en: hero.cta. Chiavi vuote in it: footer.copyright.`
+ * Throws an `Error` listing the missing or empty keys if the dictionaries are not valid. Example:
+ * `Invalid dictionaries. Missing keys in en: hero.cta. Empty keys in it: footer.copyright.`
  */
 export function assertValidDictionaries(dicts: Record<Locale, unknown>): void {
   const { ok, missing, empty } = validateDictionaries(dicts);
   if (ok) return;
 
-  const parts: string[] = ['Dizionari non validi.'];
+  const parts: string[] = ['Invalid dictionaries.'];
   for (const locale of locales) {
     const keys = missing[locale];
-    if (keys) parts.push(`Chiavi mancanti in ${locale}: ${keys.join(', ')}.`);
+    if (keys) parts.push(`Missing keys in ${locale}: ${keys.join(', ')}.`);
   }
   for (const locale of locales) {
     const keys = empty[locale];
-    if (keys) parts.push(`Chiavi vuote in ${locale}: ${keys.join(', ')}.`);
+    if (keys) parts.push(`Empty keys in ${locale}: ${keys.join(', ')}.`);
   }
   throw new Error(parts.join(' '));
 }

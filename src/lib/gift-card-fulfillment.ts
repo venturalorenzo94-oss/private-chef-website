@@ -17,24 +17,24 @@ import {
 } from './gift-cards';
 import type { JsonStore } from './json-store';
 
-/** Parte della Checkout Session di Stripe che serve qui. */
+/** The part of the Stripe Checkout Session needed here. */
 export interface PaidSession {
   id: string;
   paymentStatus: string;
   paymentIntentId: string | null;
   metadata: Record<string, string> | null;
   amountTotal: number | null;
-  /** Codice valuta della sessione (es. `eur`), se presente. */
+  /** Currency code of the session (e.g. `eur`), if present. */
   currency: string | null;
 }
 
 /**
- * Dipendenze esterne, iniettate per poterle sostituire nei test. Lo stato della gift card
- * (codice, scadenza, e-mail già inviate) vive nell'elenco delle gift card (`gift-card-vouchers`).
+ * External dependencies, injected so they can be replaced in tests. The gift card state (code,
+ * expiry, emails already sent) lives in the gift card list (`gift-card-vouchers`).
  */
 export interface FulfillmentDeps {
   store: JsonStore;
-  /** Copia il codice nei metadati del pagamento su Stripe, per cercarlo dalla dashboard. */
+  /** Copies the code to the payment metadata on Stripe, to search for it from the dashboard. */
   tagPayment(paymentIntentId: string, code: string): Promise<void>;
   sendEmail(email: OutgoingEmail): Promise<void>;
   loadLogo(): Promise<Uint8Array | undefined>;
@@ -44,10 +44,10 @@ export interface FulfillmentDeps {
 export type FulfillmentResult = 'sent' | 'already-sent' | 'not-paid' | 'not-a-gift-card';
 
 /**
- * Consegna la gift card dopo un pagamento riuscito: registra (una sola volta) codice e scadenza,
- * crea il PDF e invia le e-mail a chi compra, a chi riceve (se richiesto) e a Marco.
- * Idempotente: Stripe può ripetere lo stesso evento, anche in contemporanea, e ogni e-mail parte
- * una volta sola.
+ * Delivers the gift card after a successful payment: records the code and expiry (only once),
+ * creates the PDF and sends the emails to the buyer, to the recipient (if requested) and to Marco.
+ * Idempotent: Stripe can repeat the same event, even simultaneously, and each email is sent only
+ * once.
  */
 export async function fulfillGiftCard(session: PaidSession, deps: FulfillmentDeps): Promise<FulfillmentResult> {
   if (session.paymentStatus !== 'paid' || !session.paymentIntentId) return 'not-paid';
@@ -60,8 +60,8 @@ export async function fulfillGiftCard(session: PaidSession, deps: FulfillmentDep
   try {
     await deps.tagPayment(session.paymentIntentId, record.code);
   } catch (error) {
-    // Solo una comodità per la dashboard: la consegna prosegue.
-    console.error(`[gift card] codice non copiato su Stripe per ${session.paymentIntentId}`, error);
+    // Only a convenience for the dashboard: delivery continues.
+    console.error(`[gift card] code not copied to Stripe for ${session.paymentIntentId}`, error);
   }
 
   const emails = await buildGiftCardEmails(
@@ -79,15 +79,15 @@ export async function fulfillGiftCard(session: PaidSession, deps: FulfillmentDep
   return 'sent';
 }
 
-/** Pagamento ricevuto: importo, valuta e riferimento per la notifica a Marco. */
+/** Payment received: amount, currency and reference for the notification to Marco. */
 export interface GiftCardPayment {
   amount: number;
   currency: GiftCardCurrency;
-  /** Riga nella notifica a Marco, es. «Pagamento Stripe: cs_…» o «Bonifico / TWINT confermato». */
+  /** Line in the notification to Marco, e.g. "Pagamento Stripe: cs_…" (always in Italian). */
   reference: string;
 }
 
-/** PDF della gift card, con gli stessi testi dell'anteprima nella pagina (`voucherContent`). */
+/** Gift card PDF, with the same texts as the preview on the page (`voucherContent`). */
 export async function buildVoucherPdf(
   order: GiftCardOrder,
   code: string,
@@ -109,8 +109,8 @@ export async function buildVoucherPdf(
 }
 
 /**
- * E-mail della gift card (a chi compra, a chi riceve se richiesto, a Marco) con il PDF allegato.
- * Usate sia dopo il pagamento con Stripe sia quando Marco conferma un bonifico o un TWINT.
+ * Gift card emails (to the buyer, to the recipient if requested, to Marco) with the PDF attached.
+ * Used both after a Stripe payment and when Marco confirms a bank transfer or TWINT payment.
  */
 export async function buildGiftCardEmails(
   order: GiftCardOrder,
@@ -166,7 +166,7 @@ export async function buildGiftCardEmails(
         }
       : null;
 
-  // Notifica per Marco, sempre in italiano.
+  // Notification to Marco, always in Italian.
   const price = formatPrice(payment.amount, payment.currency, 'it');
   const chef: OutgoingEmail = {
     to: chefEmail,

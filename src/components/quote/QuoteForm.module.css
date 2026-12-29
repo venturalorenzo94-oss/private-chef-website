@@ -15,7 +15,7 @@
   min-width: 0;
 }
 
-/* `display: flex` annullerebbe l'attributo `hidden` (sezione della formula). */
+/* `display: flex` would override the `hidden` attribute (menu option section). */
 .section[hidden] {
   display: none;
 }
@@ -36,7 +36,7 @@
   line-height: 1.2;
 }
 
-/* Numero della sezione (`StepNumber`). */
+/* Section number (`StepNumber`). */
 .section legend b {
   font-size: 0.9em;
   letter-spacing: 0.06em;
@@ -53,12 +53,12 @@
   gap: 16px;
 }
 
-/* Tre colonne (data di inizio, data di fine, ospiti) per gli eventi di più giorni. */
+/* Three columns (start date, end date, guests) for multi-day events. */
 .grid.three {
   grid-template-columns: repeat(3, 1fr);
 }
 
-/* Casella singola accanto al testo (es. «L'evento dura più di un giorno»). */
+/* Single checkbox next to the text (e.g. "The event lasts more than one day"). */
 .check {
   display: inline-flex;
   gap: 10px;
@@ -74,14 +74,14 @@
   accent-color: var(--gold-text);
 }
 
-/* Nota sotto un campo (es. «Anche indicativa»). */
+/* Note below a field (e.g. "An estimate is fine"). */
 .hint {
   font-size: 0.78rem;
   font-style: italic;
   color: var(--muted);
 }
 
-/* Nota sotto un gruppo di scelte (es. costi aggiuntivi dei servizi per la cena privata). */
+/* Note below a group of choices (e.g. extra service costs for a private dinner). */
 .note {
   margin: 0;
   font-size: 0.88rem;
@@ -89,7 +89,7 @@
   color: var(--gold-text);
 }
 
-/* Formule della cena privata: schede a scelta singola con nome, descrizione e prezzo. */
+/* Private dinner menu options: single-choice cards with name, description and price. */
 .formulas {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -223,7 +223,7 @@
   flex-wrap: wrap;
 }
 
-/* Alternativa per e-mail sotto il pulsante WhatsApp: testo con link. */
+/* Email alternative below the WhatsApp button: text with a link. */
 .alt {
   margin: -8px 0 0;
   font-size: 0.9rem;

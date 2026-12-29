@@ -11,15 +11,15 @@ import styles from './TravelFee.module.css';
 export interface TravelFeeProps {
   lang: Locale;
   content: Dictionary['servicePage']['travel'];
-  /** Testi del campo indirizzo (suggerimenti, distanza), gli stessi del modulo Preventivo. */
+  /** Address field texts (suggestions, distance), the same as the Quote form. */
   location: Dictionary['quote']['location'];
-  /** Valute accettate, accanto all'importo. */
+  /** Accepted currencies, next to the amount. */
   currency: string;
 }
 
 /**
- * Calcolatore del supplemento di trasferta: indirizzo con suggerimenti, distanza dalla sede
- * (Via Motta 28, Chiasso) e importo. Le tariffe sono in lavorazione (`TRAVEL_FEE_TIERS`).
+ * Travel surcharge calculator: address with suggestions, distance from the base (Via Motta 28,
+ * Chiasso) and amount. The rates are a work in progress (`TRAVEL_FEE_TIERS`).
  */
 export function TravelFee({ lang, content, location, currency }: Readonly<TravelFeeProps>) {
   const [place, setPlace] = useState<PlaceSuggestion | null>(null);

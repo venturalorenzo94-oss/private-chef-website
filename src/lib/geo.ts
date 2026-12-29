@@ -1,38 +1,38 @@
-/** Punto geografico in gradi decimali. */
+/** Geographic point in decimal degrees. */
 export interface LatLng {
   lat: number;
   lng: number;
 }
 
-/** Suggerimento di indirizzo mostrato durante la digitazione. */
+/** Address suggestion shown while typing. */
 export interface PlaceSuggestion {
   id: string;
-  /** Riga principale (nome del luogo o via e civico). */
+  /** Main line (place name, or street and house number). */
   primary: string;
-  /** Riga secondaria (CAP, città, provincia, paese). */
+  /** Secondary line (postcode, city, province, country). */
   secondary: string;
   position: LatLng;
 }
 
-/** Base dello chef: Via Motta 28, Chiasso (Svizzera). Le distanze si misurano da qui. */
+/** The chef's base: Via Motta 28, Chiasso (Switzerland). Distances are measured from here. */
 export const CHEF_BASE: LatLng = { lat: 45.8389, lng: 9.0323 };
 
-/** Indirizzo della base, mostrato nei testi del sito. */
+/** Address of the base, shown in the site texts. */
 export const CHEF_BASE_ADDRESS = 'Via Motta 28, 6830 Chiasso, Svizzera';
 
-/** Trasferta inclusa fino a questa distanza dalla base (km); oltre, supplemento. */
+/** Travel included up to this distance from the base (km); beyond it, a surcharge. */
 export const INCLUDED_TRAVEL_KM = 40;
 
-/** Oltre questa distanza dalla base può essere previsto un costo di trasferta. */
+/** Beyond this distance from the base there may be a travel cost. */
 export const FAR_DISTANCE_KM = INCLUDED_TRAVEL_KM;
 
-/** Oltre questa distanza dalla sede la zona non è ancora servita: niente gift card. */
+/** Beyond this distance from the base the area is not served yet: no gift cards. */
 export const MAX_SERVICE_KM = 100;
 
 const EARTH_RADIUS_KM = 6371;
 const toRad = (deg: number) => (deg * Math.PI) / 180;
 
-/** Distanza in linea d'aria (formula dell'emisenoverso) in km. */
+/** Straight-line distance (haversine formula) in km. */
 export function distanceKm(a: LatLng, b: LatLng): number {
   const dLat = toRad(b.lat - a.lat);
   const dLng = toRad(b.lng - a.lng);
@@ -40,7 +40,7 @@ export function distanceKm(a: LatLng, b: LatLng): number {
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
-/** Formatta una distanza: una cifra decimale sotto i 10 km, intera oltre. */
+/** Formats a distance: one decimal below 10 km, whole number above. */
 export function formatDistanceKm(km: number, locale: string): string {
   const digits = km < 10 ? 1 : 0;
   return new Intl.NumberFormat(locale, { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(km);
@@ -52,8 +52,8 @@ interface PhotonFeature {
 }
 
 /**
- * Converte la risposta GeoJSON di Photon (https://photon.komoot.io) in suggerimenti,
- * scartando i risultati senza coordinate e i duplicati con la stessa etichetta.
+ * Converts Photon's GeoJSON response (https://photon.komoot.io) into suggestions, dropping results
+ * without coordinates and duplicates with the same label.
  */
 export function parsePhotonResponse(json: unknown): PlaceSuggestion[] {
   const features = (json as { features?: PhotonFeature[] } | null)?.features;

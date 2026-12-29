@@ -11,15 +11,15 @@ import styles from './SiteHeader.module.css';
 
 export interface SiteHeaderProps {
   lang: Locale;
-  /** Pagina corrente: il Selettore_Lingua porta alla stessa pagina nell'altra lingua. */
+  /** Current page: the language switcher leads to the same page in the other language. */
   page: PageKey;
   labels: Pick<Dictionary, 'header' | 'nav' | 'languageSwitcher'>;
 }
 
 /**
- * Intestazione fissa: monogramma MR (link alla Home) a sinistra, Selettore_Lingua e menu a
- * tendina a destra. Diventa compatta allo scorrimento. Servizi e Contatti sono ancore,
- * Chi sono, Preventivi e Gift card pagine.
+ * Fixed header: MR monogram (link to the home page) on the left, language switcher and drop-down
+ * menu on the right. Becomes compact on scroll. Services and Contacts are anchors; About, Quotes
+ * and Gift card are pages.
  */
 export function SiteHeader({ lang, page, labels }: Readonly<SiteHeaderProps>) {
   const home = pagePath(lang, 'home');

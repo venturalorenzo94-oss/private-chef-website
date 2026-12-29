@@ -7,18 +7,18 @@ import styles from './Intro.module.css';
 
 export interface IntroProps {
   content: Dictionary['intro'];
-  /** Percorso della pagina Preventivo nella lingua corrente. */
+  /** Path of the Quote page in the current language. */
   quoteHref: string;
-  /** Percorso della pagina «Chi sono» nella lingua corrente. */
+  /** Path of the About page in the current language. */
   aboutHref: string;
 }
 
-/** Posizione nella cascata d'ingresso (ritardo calcolato in CSS). */
+/** Position in the entrance cascade (delay calculated in CSS). */
 const step = (index: number) => ({ '--i': index }) as CSSProperties;
 
 /**
- * Hero a tutta altezza: testo a sinistra con ingresso a cascata (solo CSS, nessuna attesa del
- * JavaScript), ritratto di Marco a destra con cornice dorata e indicazione «Scorri».
+ * Full-height hero: text on the left with a cascading entrance (CSS only, no waiting for
+ * JavaScript), Marco's portrait on the right with a gold frame and the "Scroll" hint.
  */
 export function Intro({ content, quoteHref, aboutHref }: Readonly<IntroProps>) {
   return (
@@ -49,7 +49,7 @@ export function Intro({ content, quoteHref, aboutHref }: Readonly<IntroProps>) {
         </div>
         <div className={`${styles.media} enter`} style={step(2)}>
           <div className={styles.photo}>
-            {/* Immagine principale della Home: caricata subito (LCP). */}
+            {/* Main image of the home page: loaded immediately (LCP). */}
             <Image
               src={ritratto}
               alt={content.photoAlt}

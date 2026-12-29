@@ -1,7 +1,7 @@
 /*
- * Intestazione fissa a tutta larghezza. In cima alla pagina è alta e piatta; dopo lo
- * scorrimento (`data-scrolled`, vedi `HeaderFrame`) diventa compatta con filetto dorato
- * e ombra. L'altezza estesa è `--header-h`, lo spazio corrispondente è riservato dalle pagine.
+ * Fixed full-width header. At the top of the page it is tall and flat; after scrolling
+ * (`data-scrolled`, see `HeaderFrame`) it becomes compact with a gold rule and shadow. The expanded
+ * height is `--header-h`, and pages reserve the matching space.
  */
 .header {
   position: fixed;
@@ -32,7 +32,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  /* Stessa colonna di `.wrap`: logo e menu allineati al contenuto delle sezioni. */
+  /* Same column as `.wrap`: logo and menu aligned with the section content. */
   max-width: var(--wrap-max);
   height: var(--header-h);
   margin: 0 auto;

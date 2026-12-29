@@ -22,39 +22,41 @@ export interface VenueAutocompleteProps {
   lang: Locale;
   content: LocationContent;
   disabled: boolean;
-  /** Campo obbligatorio lasciato vuoto all'invio. */
+  /** Required field left empty on submit. */
   invalid?: boolean;
-  /** Salva e ripristina la bozza del modulo Preventivo (predefinito). */
+  /** Saves and restores the Quote form draft (default). */
   persist?: boolean;
-  /** Prima opzione «usa l'indirizzo come l'hai scritto» (predefinito). */
+  /** First option "use the address as you wrote it" (default). */
   allowTyped?: boolean;
-  /** Avviso oltre i 40 km dalla sede (predefinito). */
+  /** Warning beyond 40 km from the base (default). */
   showFarWarning?: boolean;
-  /** Cerca solo città e paesi, niente indirizzi (es. il luogo della cena della gift card). */
+  /** Searches only cities and towns, no addresses (e.g. the gift card dinner location). */
   citiesOnly?: boolean;
-  /** Chiamata con il luogo scelto tra i suggerimenti, o `null` quando non ce n'è uno. */
+  /** Called with the place chosen from the suggestions, or `null` when there is none. */
   onPlaceChange?: (place: PlaceSuggestion | null) => void;
-  /** Luogo già scelto all'apertura (es. dalla bozza della gift card); per cambiarlo, cambiare `key`. */
+  /**
+   * Place already chosen on opening (e.g. from the gift card draft); to change it, change `key`.
+   */
   initialPlace?: PlaceSuggestion | null;
   /**
-   * Oltre questa distanza mostra `tooFarMessage` (in rosso) al posto dell'avviso di supplemento:
-   * la zona non è servita (es. gift card oltre `MAX_SERVICE_KM`).
+   * Beyond this distance, shows `tooFarMessage` (in red) instead of the surcharge warning: the area
+   * is not served (e.g. gift cards beyond `MAX_SERVICE_KM`).
    */
   maxDistanceKm?: number;
   tooFarMessage?: string;
 }
 
-/** Testo del campo per un luogo scelto. */
+/** Field text for a chosen place. */
 const placeLabel = (place: PlaceSuggestion) => [place.primary, place.secondary].filter(Boolean).join(', ');
 
-/** Servizio di geocodifica (OpenStreetMap, gratuito, senza chiave). */
+/** Geocoding service (OpenStreetMap, free, no key). */
 const PHOTON_URL = 'https://photon.komoot.io/api/';
 const MIN_CHARS = 3;
 const DEBOUNCE_MS = 300;
 /**
- * Campo indirizzo con suggerimenti durante la digitazione (combobox ARIA). Alla scelta di un
- * luogo mostra la distanza in linea d'aria dalla base dello chef (Via Motta 28, Chiasso). Da disattivato il
- * campo conserva testo e scelta, che tornano disponibili alla riattivazione ma non vengono inviati.
+ * Address field with suggestions while typing (ARIA combobox). When a place is chosen, it shows the
+ * straight-line distance from the chef's base (Via Motta 28, Chiasso). When disabled, the field
+ * keeps its text and choice, which become available again when re-enabled but are not submitted.
  */
 export function VenueAutocomplete({
   id,
@@ -73,8 +75,8 @@ export function VenueAutocomplete({
   tooFarMessage,
 }: Readonly<VenueAutocompleteProps>) {
   const [query, setQuery] = useState(initialPlace ? placeLabel(initialPlace) : '');
-  // Risultati etichettati con la query a cui rispondono: se non coincide con quella attuale
-  // la ricerca è ancora in corso.
+  // Results tagged with the query they answer: if it differs from the current one, the search is
+  // still in progress.
   const [results, setResults] = useState<{ query: string; items: PlaceSuggestion[] }>({ query: '', items: [] });
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -82,14 +84,14 @@ export function VenueAutocomplete({
   const listId = useId();
   const statusId = useId();
 
-  // Dopo un cambio di lingua ripristina la bozza (sessionStorage non esiste lato server),
-  // altrimenti la cancella. Si salva solo nei gestori delle modifiche dell'utente, così il
-  // doppio effetto di sviluppo (Strict Mode) non sovrascrive la bozza con lo stato vuoto.
+  // After a language change, restores the draft (sessionStorage does not exist on the server),
+  // otherwise deletes it. It is saved only in the handlers of user changes, so the double effect in
+  // development (Strict Mode) does not overwrite the draft with the empty state.
   useEffect(() => {
     if (!persist) return;
     const draft = loadVenueDraft();
     if (draft) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- sincronizzazione una tantum da sessionStorage
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-off synchronization from sessionStorage
       setQuery(draft.query);
       setSelected(draft.selected);
     } else {
@@ -106,26 +108,26 @@ export function VenueAutocomplete({
   const suggestions = searchable && results.query === text ? results.items : [];
   const loading = searchable && results.query !== text;
 
-  // Ricerca con debounce; ignorata dopo una selezione (la query coincide con l'etichetta scelta).
+  // Debounced search; ignored after a selection (the query matches the chosen label).
   useEffect(() => {
     if (!searchable) return;
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
-      // Risultati vicini alla sede (Chiasso) per primi.
+      // Results near the base (Chiasso) first.
       const params = new URLSearchParams({
         q: text,
         limit: '6',
         lat: String(CHEF_BASE.lat),
         lon: String(CHEF_BASE.lng),
       });
-      // Photon non supporta l'italiano come lingua esplicita: il default usa i nomi locali.
+      // Photon does not support Italian as an explicit language: the default uses local names.
       if (lang === 'en') params.set('lang', 'en');
-      // Livello «city» di Photon: città, paesi e frazioni, senza vie né numeri civici.
+      // Photon's "city" layer: cities, towns and villages, without streets or house numbers.
       if (citiesOnly) params.set('layer', 'city');
       try {
         const response = await fetch(`${PHOTON_URL}?${params}`, { signal: controller.signal });
         const parsed = response.ok ? parsePhotonResponse(await response.json()) : [];
-        // Per le città il CAP non serve: «Como, Lombardia, Italia» invece di «Como, 22100, …».
+        // Cities do not need the postcode: "Como, Lombardia, Italia" instead of "Como, 22100, …".
         const items = citiesOnly
           ? parsed.map((place) => ({ ...place, secondary: place.secondary.replace(/^[\dA-Z -]{3,10},\s*/, '') }))
           : parsed;
@@ -152,7 +154,8 @@ export function VenueAutocomplete({
 
   const showList = open && searchable;
   const optionId = (index: number) => `${listId}-${index}`;
-  // La prima opzione è sempre il testo scritto: chi non trova l'indirizzo può tenere il proprio.
+  // The first option is always the written text: whoever cannot find the address can keep their
+  // own.
   const typedOffset = allowTyped ? 1 : 0;
   const optionCount = suggestions.length + typedOffset;
   const keepTyped = () => {
@@ -226,7 +229,7 @@ export function VenueAutocomplete({
             role="option"
             aria-selected={active === 0}
             className={`${styles.option} ${styles.typed}`}
-            // mousedown prima del blur dell'input, così la scelta non si perde.
+            // mousedown before the input blur, so the choice is not lost.
             onMouseDown={(event) => {
               event.preventDefault();
               keepTyped();

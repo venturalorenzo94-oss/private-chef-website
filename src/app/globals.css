@@ -1,33 +1,33 @@
 /*
- * Stili globali: palette, reset, tipografia, pulsanti, campi del modulo, chip di scelta e
- * animazioni condivise.
+ * Global styles: palette, reset, typography, buttons, form fields, choice chips and shared
+ * animations.
  *
- * Look editoriale da ristorante di alta gamma: crema, nero e oro, spigoli vivi, filetti
- * dorati sottili e molto spazio bianco. Un unico tema chiaro, niente dark mode.
- * Dietro tutto c'è una foto fissa (`.backdrop`, dalla bozza originale); le sezioni sono fasce
- * a tutta larghezza in «vetro» smerigliato (`.band`, `.band-tint`), separate da uno spazio in
- * cui la foto resta visibile, con il contenuto nella colonna `.wrap`.
+ * Editorial look of a high-end restaurant: cream, black and gold, sharp corners, thin gold rules
+ * and plenty of white space. A single light theme, no dark mode. Behind everything there is a fixed
+ * photo (`.backdrop`, from the original draft); sections are full-width bands of frosted "glass"
+ * (`.band`, `.band-tint`), separated by a gap where the photo stays visible, with the content in
+ * the `.wrap` column.
  *
- * I font arrivano da `next/font` (`src/lib/fonts.ts`) tramite le variabili
- * `--font-cormorant`, `--font-jost` e `--font-dm-serif` impostate su <html>.
+ * Fonts come from `next/font` (`src/lib/fonts.ts`) through the `--font-cormorant`, `--font-jost`
+ * and `--font-dm-serif` variables set on <html>.
  */
 
 :root {
   color-scheme: light;
-  --bg: #faf7f2; /* crema: fondo */
-  --tint: #f2ece0; /* crema scuro: sezioni alternate */
-  --surface: #fffdf9; /* campi e chip */
-  --ink: #1a1a1a; /* testi */
+  --bg: #faf7f2; /* cream: background */
+  --tint: #f2ece0; /* dark cream: alternating sections */
+  --surface: #fffdf9; /* fields and chips */
+  --ink: #1a1a1a; /* text */
   --muted: #5c574f;
-  --line: #e4dac8; /* filetti neutri */
-  --gold: #b8860b; /* accenti, linee, fondo dei pulsanti */
-  /* Oro scuro per i testi piccoli su crema (contrasto ≥ 4.5:1 su --bg, non su --tint). */
+  --line: #e4dac8; /* neutral rules */
+  --gold: #b8860b; /* accents, lines, button background */
+  /* Dark gold for small text on cream (contrast ≥ 4.5:1 on --bg, not on --tint). */
   --gold-text: #8f6a08;
   --error: #b3261e;
   --font-display: var(--font-cormorant), 'Cormorant Garamond', Garamond, Georgia, serif;
   --font-body: var(--font-jost), 'Jost', Futura, system-ui, sans-serif;
   --font-hero: var(--font-dm-serif), 'DM Serif Display', Didot, Georgia, serif;
-  /* Vetro smerigliato sopra la foto di sfondo: crema semitrasparente + sfocatura. */
+  /* Frosted glass over the background photo: semi-transparent cream + blur. */
   --backdrop-color: #2b2a27;
   --glass: rgba(250, 247, 242, 0.74);
   --glass-tint: rgba(242, 236, 224, 0.78);
@@ -35,16 +35,16 @@
   --glass-dark: rgba(17, 17, 17, 0.7);
   --glass-line: rgba(255, 255, 255, 0.55);
   --glass-blur: blur(22px) saturate(1.15);
-  /* Spazio tra le sezioni, e ai lati, in cui si vede la foto. */
+  /* Space between sections, and at the sides, where the photo shows. */
   --section-gap: clamp(40px, 9vh, 96px);
   --panel-inset: clamp(10px, 3vw, 40px);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
-  /* Altezza dell'intestazione fissa nella versione estesa (in cima alla pagina). */
+  /* Height of the fixed header in its expanded version (at the top of the page). */
   --header-h: 96px;
   --gutter-left: max(16px, env(safe-area-inset-left, 0px));
   --gutter-right: max(16px, env(safe-area-inset-right, 0px));
-  /* Colonna `.wrap`: larghezza massima e margini interni (rispettano le aree sicure). */
+  /* `.wrap` column: maximum width and inner margins (they respect the safe areas). */
   --wrap-max: 1120px;
   --wrap-pad: clamp(20px, 5vw, 72px);
   --wrap-pad-left: max(var(--wrap-pad), env(safe-area-inset-left, 0px));
@@ -101,7 +101,7 @@ h4 {
   text-wrap: balance;
 }
 
-/* Gli h4 del sito sono etichette (piè di pagina). */
+/* The site's h4 elements are labels (footer). */
 h4 {
   font-family: var(--font-body);
   letter-spacing: 0.3em;
@@ -143,7 +143,7 @@ a {
   display: none !important;
 }
 
-/* Le ancore non finiscono sotto l'intestazione fissa. */
+/* Anchors do not end up under the fixed header. */
 [id] {
   scroll-margin-top: 88px;
 }
@@ -157,7 +157,7 @@ a {
   }
 }
 
-/* Foto fissa dietro il sito, scurita da un velo graduato (come nella bozza). */
+/* Fixed photo behind the site, darkened by a gradient veil (as in the draft). */
 .backdrop {
   position: fixed;
   inset: 0;
@@ -177,9 +177,9 @@ a {
   background: linear-gradient(180deg, rgba(17, 17, 17, 0.18), rgba(17, 17, 17, 0.38));
 }
 
-/* Layout: sezioni a tutta larghezza in vetro, separate da spazi sulla foto. */
+/* Layout: full-width glass sections, separated by gaps over the photo. */
 
-/* Pagine interne: spazio per l'intestazione fissa. */
+/* Inner pages: space for the fixed header. */
 .page-main {
   padding-top: var(--header-h);
 }
@@ -189,14 +189,14 @@ body > footer {
   margin-top: var(--section-gap);
 }
 
-/* Anche sotto il piè di pagina resta una striscia di foto, come ai lati. */
+/* A strip of photo also remains below the footer, as at the sides. */
 body > footer {
   margin-bottom: var(--panel-inset);
 }
 
 /*
- * Vetro chiaro. Il fondo dietro è una foto, quindi più scuro del crema pieno: grigio e oro
- * dei testi piccoli si scuriscono per restare leggibili (≥ 4.5:1 anche sulle zone scure).
+ * Light glass. The background behind it is a photo, so darker than solid cream: the gray and gold
+ * of small text are darkened to stay readable (≥ 4.5:1 on dark areas too).
  */
 .band,
 .band-tint,
@@ -205,21 +205,22 @@ body > footer {
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   /*
-   * Pannelli larghi quanto la colonna del contenuto (`--wrap-max`) e centrati; sugli schermi
-   * più stretti resta almeno `--panel-inset` di foto ai lati. Calcolato qui e non in `:root`,
-   * così una pagina può restringere il pannello cambiando `--wrap-max` (vedi Preventivo).
+   * Panels as wide as the content column (`--wrap-max`) and centered; on narrower screens at least
+   * `--panel-inset` of photo remains at the sides. Calculated here and not in `:root`, so a page
+   * can narrow the panel by changing `--wrap-max` (see Quote).
    */
   margin-inline: max(var(--panel-inset), calc((100% - var(--wrap-max)) / 2));
   border: 1px solid var(--glass-line);
   --muted: #4d4842;
-  --gold-text: #6e5205;
+  /* Checked with axe on the worst case (glass over the darkest background color): ≥ 4.6:1. */
+  --gold-text: #634a05;
 }
 
 .band-tint {
   background: var(--glass-tint);
 }
 
-/* Browser senza sfocatura: vetro quasi pieno, per non perdere leggibilità. */
+/* Browsers without blur: almost solid glass, to keep the text readable. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .band,
   .band-tint,
@@ -228,7 +229,7 @@ body > footer {
   }
 }
 
-/* Colonna di contenuto comune a intestazione, hero e sezioni: stessi margini ovunque. */
+/* Content column shared by header, hero and sections: the same margins everywhere. */
 .wrap {
   max-width: var(--wrap-max);
   margin: 0 auto;
@@ -236,7 +237,7 @@ body > footer {
   padding-right: var(--wrap-pad-right);
 }
 
-/* Tipografia condivisa */
+/* Shared typography */
 
 .eyebrow {
   font-size: 0.7rem;
@@ -252,7 +253,7 @@ body > footer {
   max-width: 32em;
 }
 
-/* Filetto dorato sottile (vedi `GoldRule`). */
+/* Thin gold rule (see `GoldRule`). */
 .gold-rule {
   display: block;
   width: 72px;
@@ -261,7 +262,7 @@ body > footer {
   transform-origin: left center;
 }
 
-/* Numero di passo «01» (vedi `StepNumber`). */
+/* Step number "01" (see `StepNumber`). */
 .step-number {
   display: inline-block;
   font-family: var(--font-display);
@@ -270,7 +271,7 @@ body > footer {
   transform-origin: center;
 }
 
-/* Segnaposto da confermare con il cliente */
+/* Placeholder to confirm with the client */
 .ph {
   background: #efe3c8;
   padding: 0 0.25em;
@@ -281,7 +282,7 @@ body > footer {
   color: var(--muted);
 }
 
-/* Pulsanti: bordo 1px, maiuscolo spaziato, transizione 500ms. Variante base: oro. */
+/* Buttons: 1px border, spaced uppercase, 500ms transition. Base variant: gold. */
 
 .actions {
   display: flex;
@@ -295,7 +296,7 @@ body > footer {
   justify-content: center;
   gap: 10px;
   min-height: 48px;
-  /* Il tracking aggiunge spazio dopo l'ultima lettera: lo si compensa a destra. */
+  /* Tracking adds space after the last letter: it is compensated on the right. */
   padding: 14px calc(30px - 0.25em) 14px 30px;
   background: var(--gold);
   color: var(--ink);
@@ -321,7 +322,7 @@ body > footer {
   color: var(--bg);
 }
 
-/* Contorno scuro, per fondi chiari. */
+/* Dark outline, for light backgrounds. */
 .btn-outline-dark {
   background: transparent;
   color: var(--ink);
@@ -334,7 +335,7 @@ body > footer {
   color: var(--bg);
 }
 
-/* Contorno chiaro, per fondi scuri. */
+/* Light outline, for dark backgrounds. */
 .btn-outline-light {
   background: transparent;
   color: var(--bg);
@@ -363,7 +364,7 @@ body > footer {
   color: var(--gold-text);
 }
 
-/* Campi del modulo */
+/* Form fields */
 
 .field {
   display: flex;
@@ -411,7 +412,7 @@ body > footer {
   border-color: var(--error);
 }
 
-/* Campo disattivato (es. budget per la cena privata, indirizzo senza location): grigio. */
+/* Disabled field (e.g. budget for a private dinner, address without a venue): gray. */
 .field input:disabled {
   background: var(--line);
   color: var(--muted);
@@ -419,7 +420,7 @@ body > footer {
   opacity: 0.6;
 }
 
-/* Chip di scelta: radio o checkbox come riquadri a spigoli vivi */
+/* Choice chips: radios or checkboxes as sharp-cornered boxes */
 
 .chips {
   display: flex;
@@ -466,17 +467,17 @@ body > footer {
   outline-offset: 3px;
 }
 
-/* Variante a contorno nero (scelte della gift card) */
+/* Black outline variant (gift card choices) */
 .chips-outline .chip span {
   background: transparent;
   border-color: var(--ink);
 }
 
-/* Animazioni */
+/* Animations */
 
 /*
- * Ingresso a cascata al caricamento, solo CSS (nessuna attesa del JavaScript): per hero e
- * intestazioni delle pagine, già visibili all'apertura. `--i` è la posizione nella cascata.
+ * Cascading entrance on load, CSS only (no waiting for JavaScript): for the hero and page headers,
+ * already visible when the page opens. `--i` is the position in the cascade.
  */
 @keyframes enter-rise {
   from {
@@ -493,9 +494,9 @@ body > footer {
 }
 
 /*
- * Reveal: ingresso una sola volta all'entrata nel viewport (`data-shown` è impostato da
- * `Reveal`). Lo stato nascosto vale solo con JavaScript attivo e senza riduzione del
- * movimento, così il contenuto non resta mai invisibile.
+ * Reveal: enters once, when it comes into the viewport (`data-shown` is set by `Reveal`). The
+ * hidden state only applies with JavaScript on and without reduced motion, so the content never
+ * stays invisible.
  */
 [data-reveal] {
   transition:

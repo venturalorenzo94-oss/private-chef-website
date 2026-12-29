@@ -3,8 +3,8 @@ import path from 'node:path';
 import type { GiftCardPackage } from './gift-cards';
 
 /**
- * Logo stampato sul PDF della gift card. Letto da disco: le funzioni che lo usano lo includono
- * nel proprio bundle con `outputFileTracingIncludes` (vedi `next.config.ts`).
+ * Logo printed on the gift card PDF. Read from disk: the functions that use it include it in their
+ * bundle with `outputFileTracingIncludes` (see `next.config.ts`).
  */
 export async function loadGiftCardLogo(): Promise<Uint8Array | undefined> {
   try {
@@ -15,8 +15,8 @@ export async function loadGiftCardLogo(): Promise<Uint8Array | undefined> {
 }
 
 /**
- * Grafica del pacchetto per il PDF (JPEG ritagliato sul biglietto: il PDF non accetta WebP).
- * `undefined` se il file manca: il PDF esce comunque, con la sola pagina disegnata.
+ * Package artwork for the PDF (JPEG cropped to the card: PDF does not accept WebP). `undefined` if
+ * the file is missing: the PDF is still produced, with only the drawn page.
  */
 export async function loadGiftCardArt(pkg: GiftCardPackage): Promise<Uint8Array | undefined> {
   try {

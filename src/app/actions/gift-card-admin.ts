@@ -31,9 +31,9 @@ export interface AdminLoginState {
 }
 
 /**
- * Accesso di Marco alla pagina di gestione: con la password giusta salva un cookie (httpOnly)
- * derivato dalla password. Dopo troppe password sbagliate l'accesso si blocca per un'ora
- * (`gift-card-limits.ts`). Impostare un cookie in un'azione fa rigenerare la pagina corrente.
+ * Marco's login to the management page: with the right password it saves an (httpOnly) cookie
+ * derived from the password. After too many wrong passwords, login is blocked for an hour
+ * (`gift-card-limits.ts`). Setting a cookie in an action makes the current page render again.
  */
 export async function adminLogin(_prev: AdminLoginState, formData: FormData): Promise<AdminLoginState> {
   const secret = orderSecret();
@@ -58,12 +58,15 @@ export async function adminLogin(_prev: AdminLoginState, formData: FormData): Pr
   return { status: 'idle' };
 }
 
-/** Esce da questo dispositivo: la prossima volta serve di nuovo la password. */
+/** Logs out of this device: the password is needed again next time. */
 export async function adminLogout(): Promise<void> {
   (await cookies()).delete(ADMIN_COOKIE);
 }
 
-/** Vero se la richiesta arriva da Marco (cookie valido). Le azioni sono raggiungibili con POST diretti. */
+/**
+ * True if the request comes from Marco (valid cookie). Actions can be reached with direct POST
+ * requests.
+ */
 async function isAdmin(): Promise<boolean> {
   const secret = orderSecret();
   return Boolean(secret && isAdminCookie((await cookies()).get(ADMIN_COOKIE)?.value, secret));
@@ -71,17 +74,17 @@ async function isAdmin(): Promise<boolean> {
 
 export interface VoucherActionState {
   status: 'idle' | 'done' | 'unchanged' | 'denied' | 'missing' | 'error';
-  /** Indirizzi a cui è partita la gift card (conferma del pagamento). */
+  /** Addresses the gift card was sent to (payment confirmation). */
   sentTo?: string[];
 }
 
 const codeFrom = (formData: FormData) => normalizeVoucherCode(String(formData.get('codice') ?? ''));
 
 /**
- * Marco ha ricevuto il bonifico / TWINT: segna la gift card come pagata, genera il PDF e la invia
- * come dopo un pagamento con Stripe (a chi compra, a chi riceve se richiesto, e una copia a Marco).
- * Ogni e-mail parte una volta sola: premere di nuovo, o riaprire il link, non la ripete. Se un
- * invio fallisce, premere di nuovo riprende dalle e-mail mancanti.
+ * Marco received the bank transfer / TWINT payment: marks the gift card as paid, generates the PDF
+ * and sends it as after a Stripe payment (to the buyer, to the recipient if requested, and a copy
+ * to Marco). Each email is sent only once: pressing again, or reopening the link, does not repeat
+ * it. If a send fails, pressing again resumes from the missing emails.
  */
 export async function confirmGiftCardPayment(_prev: VoucherActionState, formData: FormData): Promise<VoucherActionState> {
   if (!(await isAdmin())) return { status: 'denied' };
@@ -112,19 +115,19 @@ export async function confirmGiftCardPayment(_prev: VoucherActionState, formData
     refresh();
     return sentTo.length > 0 ? { status: 'done', sentTo } : { status: 'unchanged' };
   } catch (error) {
-    console.error(`[gift card] invio della gift card ${code} confermata non riuscito`, error);
+    console.error(`[gift card] sending confirmed gift card ${code} failed`, error);
     refresh();
     return { status: 'error' };
   }
 }
 
-/** Cena fatta: la gift card risulta usata e non vale più. */
+/** Dinner done: the gift card is marked as used and is no longer valid. */
 export async function redeemGiftCard(_prev: VoucherActionState, formData: FormData): Promise<VoucherActionState> {
   if (!(await isAdmin())) return { status: 'denied' };
   return changeStatus(codeFrom(formData), (store, code) => redeemVoucher(store, code, new Date()));
 }
 
-/** Annulla un «usata» segnato per errore. */
+/** Undoes a "used" mark set by mistake. */
 export async function unredeemGiftCard(_prev: VoucherActionState, formData: FormData): Promise<VoucherActionState> {
   if (!(await isAdmin())) return { status: 'denied' };
   return changeStatus(codeFrom(formData), unredeemVoucher);
@@ -144,7 +147,7 @@ async function changeStatus(
     refresh();
     return { status: result?.changed ? 'done' : 'unchanged' };
   } catch (error) {
-    console.error(`[gift card] cambio di stato della gift card ${code} non riuscito`, error);
+    console.error(`[gift card] changing the status of gift card ${code} failed`, error);
     return { status: 'error' };
   }
 }

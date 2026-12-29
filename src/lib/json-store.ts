@@ -3,18 +3,21 @@ import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 /**
- * Archivio chiave → JSON con scritture condizionali, sul modello di Netlify Blobs: `create` scrive
- * solo se la chiave non esiste, `replace` solo se il valore non è cambiato dall'ultima lettura
- * (stesso `etag`). Così due richieste contemporanee non si sovrascrivono a vicenda. Solo lato server.
+ * Key → JSON store with conditional writes, modeled on Netlify Blobs: `create` writes only if the
+ * key does not exist, `replace` only if the value has not changed since the last read (same
+ * `etag`). This way two simultaneous requests do not overwrite each other. Server only.
  */
 export interface JsonStore {
   get<T>(key: string): Promise<Versioned<T> | null>;
-  /** Crea la chiave solo se non esiste: restituisce il nuovo etag, oppure `null` se esiste già. */
+  /**
+   * Creates the key only if it does not exist: returns the new etag, or `null` if it already
+   * exists.
+   */
   create(key: string, value: unknown): Promise<string | null>;
-  /** Sostituisce il valore solo se ha ancora quell'etag: nuovo etag, oppure `null` se è cambiato. */
+  /** Replaces the value only if it still has that etag: new etag, or `null` if it changed. */
   replace(key: string, value: unknown, etag: string): Promise<string | null>;
   delete(key: string): Promise<void>;
-  /** Chiavi che iniziano con `prefix`. */
+  /** Keys starting with `prefix`. */
   list(prefix: string): Promise<string[]>;
 }
 
@@ -23,12 +26,12 @@ export interface Versioned<T> {
   etag: string;
 }
 
-/** Cartella (ignorata da git) dei dati salvati in sviluppo, fuori da Netlify. */
+/** Folder (ignored by git) for the data saved in development, outside Netlify. */
 export const DEV_DATA_DIR = '.gift-card-data';
 
 const hash = (text: string) => createHash('sha256').update(text).digest('hex').slice(0, 16);
 
-/** Archivio in memoria, per i test. */
+/** In-memory store, for tests. */
 export function memoryJsonStore(): JsonStore {
   const entries = new Map<string, string>();
   return {
@@ -59,8 +62,8 @@ export function memoryJsonStore(): JsonStore {
 }
 
 /**
- * Archivio su file, per lo sviluppo: i dati restano tra un riavvio e l'altro. Un solo processo
- * alla volta (`next dev`), quindi leggere e poi scrivere basta a imitare le scritture condizionali.
+ * File store, for development: data survives restarts. One process at a time (`next dev`), so
+ * reading and then writing is enough to imitate conditional writes.
  */
 export function fileJsonStore(dir: string): JsonStore {
   const file = (key: string) => path.join(dir, `${encodeURIComponent(key)}.json`);
@@ -107,7 +110,7 @@ export function fileJsonStore(dir: string): JsonStore {
   };
 }
 
-/** Archivio su Netlify Blobs, con lettura e scritture condizionali a consistenza forte. */
+/** Netlify Blobs store, with strongly consistent reads and conditional writes. */
 export async function blobsJsonStore(name: string): Promise<JsonStore> {
   const { getStore } = await import('@netlify/blobs');
   const store = getStore({ name, consistency: 'strong' });
@@ -139,8 +142,8 @@ export async function blobsJsonStore(name: string): Promise<JsonStore> {
 const stores = new Map<string, Promise<JsonStore>>();
 
 /**
- * Archivio con quel nome: Netlify Blobs in produzione (o con `netlify dev`), altrimenti file in
- * `DEV_DATA_DIR`. In produzione non c'è ripiego: senza Blobs le operazioni falliscono.
+ * Store with that name: Netlify Blobs in production (or with `netlify dev`), otherwise files in
+ * `DEV_DATA_DIR`. In production there is no fallback: without Blobs the operations fail.
  */
 export function namedJsonStore(name: string): Promise<JsonStore> {
   let store = stores.get(name);

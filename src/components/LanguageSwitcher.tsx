@@ -5,19 +5,19 @@ import { pagePath, type PageKey } from '@/lib/i18n/paths';
 import styles from './LanguageSwitcher.module.css';
 
 export interface LanguageSwitcherProps {
-  /** Lingua della pagina corrente. */
+  /** Language of the current page. */
   lang: Locale;
-  /** Pagina corrente: il link porta alla stessa pagina nell'altra lingua. */
+  /** Current page: the link leads to the same page in the other language. */
   page: PageKey;
-  /** Etichette del Selettore_Lingua nella lingua corrente. */
+  /** Language switcher labels in the current language. */
   labels: Dictionary['languageSwitcher'];
 }
 
 /**
- * Selettore_Lingua: la lingua attiva è uno `<span aria-current="true">` evidenziato, l'altra
- * un link alla stessa pagina nell'altra lingua (gli slug sono localizzati, es. preventivo/quote).
- * `labels.switchTo` è scritto nella lingua corrente e inizia con il codice visibile,
- * perciò `lang` dell'altra lingua è solo sullo span del codice, non sull'intero link.
+ * Language switcher: the active language is a highlighted `<span aria-current="true">`, the other
+ * one a link to the same page in the other language (slugs are localized, e.g. preventivo/quote).
+ * `labels.switchTo` is written in the current language and starts with the visible code, so the
+ * other language's `lang` is only on the span with the code, not on the whole link.
  */
 export function LanguageSwitcher({ lang, page, labels }: LanguageSwitcherProps) {
   return (

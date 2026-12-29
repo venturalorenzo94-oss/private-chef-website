@@ -1,7 +1,7 @@
 /*
- * Pagina 404 globale: contenuto centrato su fondo crema. Il body ha il colore scuro
- * dello sfondo fotografico (qui senza foto né pannelli di vetro), quindi il crema va
- * dato esplicitamente, altrimenti i testi scuri finiscono su fondo scuro.
+ * Global 404 page: content centered on a cream background. The body has the dark color of the photo
+ * background (here without photo or glass panels), so the cream must be set explicitly, otherwise
+ * dark text ends up on a dark background.
  */
 .main {
   background: var(--bg);
@@ -15,7 +15,7 @@
   text-align: center;
 }
 
-/* La regola globale `main > * + *` distanzia le sezioni delle pagine: qui basta il gap. */
+/* The global rule `main > * + *` spaces out page sections: here the gap is enough. */
 .main > * + * {
   margin-top: 0;
 }
@@ -29,7 +29,7 @@
   font-size: clamp(2.2rem, 6vw, 3.4rem);
 }
 
-/* Il filetto dorato si allarga dal centro. */
+/* The gold rule widens from the center. */
 .main .rule {
   transform-origin: center;
 }

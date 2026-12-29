@@ -1,24 +1,23 @@
 import { defaultLocale, isLocale, type Locale } from './config';
 
-/** Una voce dell'intestazione `Accept-Language`, già normalizzata. */
+/** An entry of the `Accept-Language` header, already normalized. */
 export interface LanguageRange {
-  /** Tag completo in minuscolo (es. `en-us`, `*`). */
+  /** Full tag in lowercase (e.g. `en-us`, `*`). */
   tag: string;
-  /** Sottotag primario in minuscolo (es. `en`). */
+  /** Primary subtag in lowercase (e.g. `en`). */
   primary: string;
-  /** Fattore di qualità, tra 0 e 1. */
+  /** Quality factor, between 0 and 1. */
   q: number;
-  /** Posizione della voce nell'intestazione (dopo lo scarto delle voci vuote). */
+  /** Position of the entry in the header (after dropping empty entries). */
   index: number;
 }
 
 /**
- * `qvalue` secondo RFC 9110 §12.4.2:
- * `( "0" [ "." 0*3DIGIT ] ) / ( "1" [ "." 0*3("0") ] )`.
+ * `qvalue` according to RFC 9110 §12.4.2: `( "0" [ "." 0*3DIGIT ] ) / ( "1" [ "." 0*3("0") ] )`.
  */
 const QVALUE = /^(?:0(?:\.\d{0,3})?|1(?:\.0{0,3})?)$/;
 
-/** Restituisce il valore di `q` della voce, `1` se assente, `null` se non valido. */
+/** Returns the entry's `q` value, `1` if missing, `null` if invalid. */
 function parseQ(params: string[]): number | null {
   for (const param of params) {
     const eq = param.indexOf('=');
@@ -32,8 +31,8 @@ function parseQ(params: string[]): number | null {
 }
 
 /**
- * Analizza un'intestazione `Accept-Language`.
- * Le voci vuote, senza tag o con un `q` non valido vengono scartate.
+ * Parses an `Accept-Language` header. Entries that are empty, have no tag or have an invalid `q`
+ * are dropped.
  */
 export function parseAcceptLanguage(header: string | null | undefined): LanguageRange[] {
   if (!header) return [];
@@ -59,9 +58,9 @@ export function parseAcceptLanguage(header: string | null | undefined): Language
 }
 
 /**
- * Sceglie la lingua supportata con `q` più alto (a parità, la prima
- * nell'intestazione). Il carattere jolly `*` non conta come lingua supportata.
- * Senza candidati restituisce `defaultLocale`.
+ * Chooses the supported language with the highest `q` (on a tie, the first in the header). The
+ * wildcard `*` does not count as a supported language. Without candidates it returns
+ * `defaultLocale`.
  */
 export function negotiateLocale(header: string | null | undefined): Locale {
   let best: (LanguageRange & { primary: Locale }) | null = null;

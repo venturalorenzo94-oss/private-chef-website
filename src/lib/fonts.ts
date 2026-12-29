@@ -1,25 +1,25 @@
 import { Cormorant_Garamond, DM_Serif_Display, Jost } from 'next/font/google';
 
 /**
- * Font del sito, definiti una sola volta e condivisi da layout e pagina 404.
- * Le variabili CSS vengono impostate su `<html>` e usate in `globals.css`.
+ * Site fonts, defined once and shared by the layout and the 404 page. The CSS variables are set on
+ * `<html>` and used in `globals.css`.
  */
 
-/** Titoli: Cormorant Garamond (variabile, usato a peso 300). */
+/** Headings: Cormorant Garamond (variable, used at weight 300). */
 const display = Cormorant_Garamond({
   subsets: ['latin'],
   variable: '--font-cormorant',
   display: 'swap',
 });
 
-/** Testo: Jost (variabile, peso 300 per il corpo). */
+/** Text: Jost (variable, weight 300 for the body). */
 const body = Jost({
   subsets: ['latin'],
   variable: '--font-jost',
   display: 'swap',
 });
 
-/** Solo il titolo h1 dell'hero in Home. */
+/** Only the h1 of the home page hero. */
 const hero = DM_Serif_Display({
   subsets: ['latin'],
   weight: '400',
@@ -28,5 +28,5 @@ const hero = DM_Serif_Display({
   display: 'swap',
 });
 
-/** Classi da applicare a `<html>` per rendere disponibili le variabili dei font. */
+/** Classes to apply to `<html>` to make the font variables available. */
 export const fontVariables = `${display.variable} ${body.variable} ${hero.variable}`;

@@ -1,78 +1,78 @@
-# Gift card
+# Gift cards
 
-Come funzionano acquisto, consegna e gestione delle gift card. I diagrammi di sequenza sono nei flussi: [carta](flussi/03-gift-card-carta.md), [bonifico / TWINT](flussi/04-gift-card-bonifico.md), [gestione](flussi/05-gestione-gift-card.md).
+How gift card purchase, delivery and management work. The sequence diagrams are in the flows: [card](flows/03-gift-card-card-payment.md), [bank transfer / TWINT](flows/04-gift-card-bank-transfer.md), [management](flows/05-gift-card-management.md).
 
-## In breve
+## In short
 
-- Chi compra sceglie pacchetto (Essential, Signature, Prestige), numero di persone, città della cena e valuta (€ o CHF). L'importo è sempre ricalcolato sul server: prezzo a persona × persone (`GIFT_CARD_PACKAGE_PRICES` in [`src/lib/gift-cards.ts`](../src/lib/gift-cards.ts)).
-- Due modi di pagamento:
-  - **Carta** (Stripe Checkout), compare solo se `STRIPE_SECRET_KEY` è impostata in Build. La gift card parte da sola appena Stripe conferma il pagamento.
-  - **Bonifico / TWINT**: chi compra riceve via e-mail importo, causale (il codice) e coordinate; la gift card parte quando Marco conferma di aver ricevuto il pagamento.
-- La gift card è un PDF con un codice `MR-XXXX-XXXX`, valido 12 mesi, inviato a chi compra (o a chi la riceve) con una copia a Marco.
+- The buyer chooses package (Essential, Signature, Prestige), number of people, dinner city and currency (€ or CHF). The amount is always recalculated on the server: price per person × people (`GIFT_CARD_PACKAGE_PRICES` in [`src/lib/gift-cards.ts`](../src/lib/gift-cards.ts)).
+- Two payment methods:
+  - **Card** (Stripe Checkout), active only if `STRIPE_SECRET_KEY` is set at build time. The gift card is sent by itself as soon as Stripe confirms the payment.
+  - **Bank transfer / TWINT**: the buyer receives amount, payment reference (the code) and payment details by email; the gift card is sent when Marco confirms he received the payment.
+- The gift card is a PDF with an `MR-XXXX-XXXX` code, valid for 12 months, sent to the buyer (or to the recipient) with a copy to Marco.
 
-## Elenco delle gift card
+## Gift card list
 
-Ogni gift card emessa ha un record su **Netlify Blobs** (archivio `gift-cards`, chiave `voucher/<codice>`), condiviso dai due modi di pagamento. Il record contiene ordine, stato, date ed e-mail già inviate. Codice: [`src/lib/gift-card-vouchers.ts`](../src/lib/gift-card-vouchers.ts).
+Every issued gift card has a record on **Netlify Blobs** (`gift-cards` store, key `voucher/<code>`), shared by the two payment methods. The record contains order, status, dates and emails already sent. Code: [`src/lib/gift-card-vouchers.ts`](../src/lib/gift-card-vouchers.ts).
 
-| Stato | Significato |
+| Status | Meaning |
 | --- | --- |
-| `pending` | Ordine con bonifico / TWINT in attesa di pagamento |
-| `paid` | Pagata e valida (o scaduta, se oltre la data di scadenza) |
-| `redeemed` | Usata: la cena è stata fatta |
+| `pending` | Bank transfer / TWINT order awaiting payment |
+| `paid` | Paid and valid (or expired, if past the expiry date) |
+| `redeemed` | Used: the dinner took place |
 
-Le scritture sono **condizionali** (`onlyIfNew` / `onlyIfMatch` di Netlify Blobs): due richieste contemporanee non si sovrascrivono. Su questo si basa la regola più importante:
+Writes are **conditional** (`onlyIfNew` / `onlyIfMatch` of Netlify Blobs): two simultaneous requests do not overwrite each other. The most important rule is built on this:
 
-> **Ogni e-mail della gift card parte una volta sola.** Prima di inviarla la richiesta la «prenota» nel record, poi la invia e la segna come inviata. Se l'invio fallisce la prenotazione viene tolta e un nuovo tentativo riparte da lì; una prenotazione rimasta a metà (richiesta interrotta) scade dopo 10 minuti.
+> **Each gift card email is sent only once.** Before sending it, the request "claims" it in the record, then sends it and marks it as sent. If the send fails the claim is removed and a new attempt restarts from there; a claim left halfway (interrupted request) expires after 10 minutes.
 
-Per le gift card pagate con carta il collegamento `stripe/<id sessione>` → codice si scrive una volta sola, così gli eventi ripetuti di Stripe ritrovano sempre la stessa gift card. Il codice viene copiato anche nei metadati del pagamento (`voucher_code`), per cercarlo dalla dashboard di Stripe.
+For gift cards paid by card, the `stripe/<session id>` → code link is written only once, so repeated Stripe events always find the same gift card. The code is also copied to the payment metadata (`voucher_code`), to search for it from the Stripe dashboard.
 
-In sviluppo, senza Netlify, i record finiscono nella cartella `.gift-card-data/` (ignorata da git).
+In development, without Netlify, the records end up in the `.gift-card-data/` folder (ignored by git).
 
-## Flussi
+## Flows
 
-### Carta (Stripe)
+### Card (Stripe)
 
-1. Il modulo chiama `startGiftCardCheckout` ([`src/app/actions/gift-card.ts`](../src/app/actions/gift-card.ts)), che crea la Checkout Session con importo e metadati dell'ordine.
-2. Stripe chiama il webhook [`/api/stripe/webhook`](../src/app/api/stripe/webhook/route.ts) (`checkout.session.completed` o `checkout.session.async_payment_succeeded`). La firma viene verificata.
-3. `fulfillGiftCard` ([`src/lib/gift-card-fulfillment.ts`](../src/lib/gift-card-fulfillment.ts)) crea il record (`paid`), genera il PDF e invia le e-mail. Una risposta diversa da 2xx fa ripetere l'evento a Stripe, senza doppioni.
+1. The form calls `startGiftCardCheckout` ([`src/app/actions/gift-card.ts`](../src/app/actions/gift-card.ts)), which creates the Checkout Session with the amount and the order metadata.
+2. Stripe calls the webhook [`/api/stripe/webhook`](../src/app/api/stripe/webhook/route.ts) (`checkout.session.completed` or `checkout.session.async_payment_succeeded`). The signature is verified.
+3. `fulfillGiftCard` ([`src/lib/gift-card-fulfillment.ts`](../src/lib/gift-card-fulfillment.ts)) creates the record (`paid`), generates the PDF and sends the emails. Any response other than 2xx makes Stripe repeat the event, without duplicates.
 
-### Bonifico / TWINT
+### Bank transfer / TWINT
 
-1. `submitGiftCardOrder` ([`src/app/actions/gift-card-order.ts`](../src/app/actions/gift-card-order.ts)) controlla la trappola anti-bot e il limite giornaliero (3 ordini per IP, 30 in totale), poi crea il record `pending`.
-2. Chi compra riceve l'e-mail con i dati di pagamento; Marco riceve il riepilogo con il link alla pagina di gestione (`/it/gestione-gift-card?codice=…`). Il link contiene solo il codice, nessun dato personale.
-3. Se l'e-mail a chi compra non parte, il record viene cancellato. Se non parte solo quella a Marco, l'ordine resta valido e compare comunque nella pagina di gestione.
+1. `submitGiftCardOrder` ([`src/app/actions/gift-card-order.ts`](../src/app/actions/gift-card-order.ts)) checks the anti-bot trap and the daily limit (3 orders per IP, 30 in total), then creates the `pending` record.
+2. The buyer receives the email with the payment details; Marco receives the summary with the link to the management page (`/it/gestione-gift-card?codice=…`). The link contains only the code, no personal data.
+3. If the email to the buyer is not sent, the record is deleted. If only the one to Marco is not sent, the order stays valid and still appears on the management page.
 
-## Pagina di gestione (per Marco)
+## Management page (for Marco)
 
-`/it/gestione-gift-card`, protetta da password (`GIFT_CARD_ADMIN_PASSWORD`). Dopo l'accesso un cookie la ricorda su quel dispositivo per 90 giorni; «Esci da questo dispositivo» lo cancella. Dopo 5 password sbagliate in un'ora da un indirizzo (o 50 in totale) l'accesso si blocca fino all'ora successiva.
+`/it/gestione-gift-card`, protected by a password (`GIFT_CARD_ADMIN_PASSWORD`). After login a cookie remembers it on that device for 90 days; "Esci da questo dispositivo" (log out of this device) deletes it. After 5 wrong passwords in an hour from one address (or 50 in total), login is blocked until the next hour.
 
-Dalla pagina Marco può:
+From the page Marco can:
 
-- **cercare un codice** (anche scritto in minuscolo o senza `MR-`), per esempio alla cena;
-- **confermare un pagamento** con bonifico / TWINT: «Pagamento ricevuto: invia la gift card»;
-- **inviare le e-mail mancanti**, se un invio non era andato a buon fine;
-- **segnare una gift card come usata** dopo la cena (con un avviso se è scaduta) e annullare l'operazione se fatta per errore;
-- **scaricare il PDF** di una gift card pagata;
-- vedere **l'elenco di tutte le gift card**, con quelle in attesa di pagamento in cima.
+- **look up a code** (even written in lowercase or without `MR-`), for example at the dinner;
+- **confirm a bank transfer / TWINT payment**: "Pagamento ricevuto: invia la gift card" (payment received: send the gift card);
+- **send the missing emails**, if a send had failed;
+- **mark a gift card as used** after the dinner (with a warning if it has expired) and undo it if done by mistake;
+- **download the PDF** of a paid gift card;
+- see **the list of all gift cards**, with those awaiting payment at the top.
 
-La pagina esiste solo in italiano (`/en/...` risponde 404), non è indicizzata e non viene mai messa in cache.
+The page exists only in Italian (`/en/...` returns 404), is not indexed and is never cached.
 
-## Prezzi in CHF
+## CHF prices
 
-I prezzi in franchi sono separati da quelli in euro, ma **per ora sono provvisori e uguali** (vedi il commento «DA CONFERMARE» in `src/lib/gift-cards.ts`). Quando Marco li conferma vanno aggiornati in due punti, che un test tiene allineati:
+Prices in francs are separate from those in euros, but **for now they are provisional and equal** (see the "TO CONFIRM WITH MARCO" comment in `src/lib/gift-cards.ts`). When Marco confirms them they must be updated in two places, which a test keeps aligned:
 
 1. `GIFT_CARD_PACKAGE_PRICES` in `src/lib/gift-cards.ts`;
-2. `priceChf` dei menù in `servicePage.menus.items` dei dizionari (`it.ts` ed `en.ts`). Quando le due cifre sono diverse la pagina Cena privata mostra entrambe («95 € · 90 CHF»).
+2. `priceChf` of the menus in `servicePage.menus.items` of the dictionaries (`it.ts` and `en.ts`). When the two figures differ, the Private dinner page shows both ("95 € · 90 CHF").
 
-## Variabili d'ambiente
+## Environment variables
 
-Elenco completo e commentato in [`.env.example`](../.env.example).
+Full, commented list in [`.env.example`](../.env.example).
 
-| Variabile | A cosa serve |
+| Variable | What it is for |
 | --- | --- |
-| `STRIPE_SECRET_KEY` | Pagamento con carta (senza, la carta compare come «presto disponibile») |
-| `STRIPE_WEBHOOK_SECRET` | Verifica della firma del webhook |
-| `RESEND_API_KEY`, `GIFT_CARD_EMAIL_FROM` | Invio delle e-mail (in sviluppo, senza chiave, finiscono in `.gift-card-outbox/`) |
-| `GIFT_CARD_SECRET` | Firma del cookie di Marco e impronta degli IP nei limiti (≥ 32 caratteri) |
-| `GIFT_CARD_ADMIN_PASSWORD` | Password della pagina di gestione |
-| `GIFT_CARD_IBAN`, `GIFT_CARD_IBAN_HOLDER`, `GIFT_CARD_TWINT` | Coordinate mostrate a chi paga con bonifico / TWINT (facoltative) |
+| `STRIPE_SECRET_KEY` | Card payment (without it, the card appears as "coming soon") |
+| `STRIPE_WEBHOOK_SECRET` | Webhook signature verification |
+| `RESEND_API_KEY`, `GIFT_CARD_EMAIL_FROM` | Sending emails (in development, without a key, they end up in `.gift-card-outbox/`) |
+| `GIFT_CARD_SECRET` | Signature of Marco's cookie and hash of the IPs in the limits (≥ 32 characters) |
+| `GIFT_CARD_ADMIN_PASSWORD` | Management page password |
+| `GIFT_CARD_IBAN`, `GIFT_CARD_IBAN_HOLDER`, `GIFT_CARD_TWINT` | Details shown to those who pay by bank transfer / TWINT (optional) |

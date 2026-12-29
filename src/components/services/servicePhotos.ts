@@ -6,7 +6,7 @@ import tartare from '@assets/tartare.webp';
 import tonno from '@assets/tonno.webp';
 import type { ServicePageKey } from '@/lib/i18n/paths';
 
-/** Foto provvisorie, una per servizio: da sostituire con foto dedicate. */
+/** Temporary photos, one per service: to be replaced with dedicated ones. */
 export const servicePhotos: Record<ServicePageKey, StaticImageData> = {
   privateChef: tartare,
   holidayChef: tonno,

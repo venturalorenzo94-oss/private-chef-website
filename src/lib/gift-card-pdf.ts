@@ -1,12 +1,12 @@
 import { PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from 'pdf-lib';
 
-/** Testi già tradotti e compilati da stampare sulla gift card. */
+/** Texts, already translated and filled in, to print on the gift card. */
 export interface VoucherContent {
   heading: string;
   subtitle: string;
-  /** Titolo, es. «Cena per 4 persone». */
+  /** Title, e.g. "Dinner for 4". */
   title: string;
-  /** Dettagli sotto il titolo: pacchetto, luogo, valore (vedi `orderDetails`). */
+  /** Details below the title: package, location, value (see `orderDetails`). */
   details?: string;
   forLabel: string;
   recipient: string;
@@ -16,28 +16,28 @@ export interface VoucherContent {
   codeLabel: string;
   code: string;
   validUntil: string;
-  /** Solo la data di scadenza, es. «20 dicembre 2027» (sulla linea «Valido fino al»). */
+  /** Expiry date only, e.g. "20 dicembre 2027" (on the "Valido fino al" line). */
   expiryDate?: string;
   howTo: string;
-  /** Etichette del foglio di istruzioni che accompagna la grafica del pacchetto. */
+  /** Labels of the instruction sheet that accompanies the package artwork. */
   messageLabel?: string;
   bookingLabel?: string;
 }
 
-// Colori del sito (globals.css).
+// Site colors (globals.css).
 const CREAM = rgb(0xfa / 255, 0xf7 / 255, 0xf2 / 255);
 const INK = rgb(0x1a / 255, 0x1a / 255, 0x1a / 255);
 const MUTED = rgb(0x5c / 255, 0x57 / 255, 0x4f / 255);
 const GOLD = rgb(0xb8 / 255, 0x86 / 255, 0x0b / 255);
 const GOLD_TEXT = rgb(0x8f / 255, 0x6a / 255, 0x08 / 255);
 
-/** A5 orizzontale, in punti. */
+/** A5 landscape, in points. */
 const WIDTH = 595;
 const HEIGHT = 420;
 
 /**
- * I font standard del PDF coprono solo l'alfabeto latino (WinAnsi): i caratteri non stampabili
- * (emoji, alfabeti non latini) vengono tolti invece di far fallire la generazione.
+ * Standard PDF fonts only cover the Latin alphabet (WinAnsi): characters that cannot be printed
+ * (emoji, non-Latin alphabets) are removed instead of making the generation fail.
  */
 function printable(text: string, font: PDFFont): string {
   let result = '';
@@ -46,13 +46,13 @@ function printable(text: string, font: PDFFont): string {
       font.encodeText(char);
       result += char;
     } catch {
-      // carattere non supportato: omesso
+      // unsupported character: skipped
     }
   }
   return result.replaceAll(/\s+/g, ' ').trim();
 }
 
-/** Divide il testo in righe che stanno nella larghezza indicata. */
+/** Splits the text into lines that fit the given width. */
 function wrap(text: string, font: PDFFont, size: number, maxWidth: number): string[] {
   const lines: string[] = [];
   let line = '';
@@ -74,7 +74,7 @@ function centered(page: PDFPage, text: string, y: number, font: PDFFont, size: n
     page.drawText(text, { x: (WIDTH - width) / 2, y, font, size, color });
     return;
   }
-  // Spaziatura tra le lettere (maiuscoletto del sito): un carattere alla volta.
+  // Letter spacing (the site's small caps): one character at a time.
   let x = (WIDTH - width) / 2;
   for (const char of text) {
     page.drawText(char, { x, y, font, size, color });
@@ -83,20 +83,20 @@ function centered(page: PDFPage, text: string, y: number, font: PDFFont, size: n
 }
 
 /*
- * Grafica del pacchetto (945×623 px, la stessa dell'anteprima nella pagina Gift card): DA, PER e
- * scadenza vanno nelle stesse posizioni dell'anteprima (`VoucherPreview.module.css`).
+ * Package artwork (945×623 px, the same as the preview on the Gift card page): FROM, TO and expiry
+ * go in the same positions as in the preview (`VoucherPreview.module.css`).
  */
 const ART_WIDTH = 945;
 const ART_HEIGHT = 623;
-/** Punti PDF per pixel della grafica: la pagina è larga quanto un A5 orizzontale. */
+/** PDF points per artwork pixel: the page is as wide as an A5 landscape. */
 const SCALE = WIDTH / ART_WIDTH;
 const CARD_HEIGHT = ART_HEIGHT * SCALE;
 
-/** Coordinate della grafica (pixel, origine in alto) → punti PDF (origine in basso). */
+/** Artwork coordinates (pixels, origin at the top) → PDF points (origin at the bottom). */
 const px = (value: number) => value * SCALE;
 const fromTop = (yPixels: number) => CARD_HEIGHT - yPixels * SCALE;
 
-/** Testo su una riga nella larghezza indicata, accorciato con «…» se non ci sta. */
+/** Single-line text within the given width, shortened with "…" if it does not fit. */
 function fit(text: string, font: PDFFont, size: number, maxWidth: number): string {
   if (font.widthOfTextAtSize(text, size) <= maxWidth) return text;
   let cut = text;
@@ -105,8 +105,8 @@ function fit(text: string, font: PDFFont, size: number, maxWidth: number): strin
 }
 
 /**
- * Prima pagina: la grafica del pacchetto (JPEG) con chi regala (DA), chi riceve (PER), la data di
- * scadenza sulla linea «Valido fino al» e, sotto, il codice per prenotare.
+ * First page: the package artwork (JPEG) with the giver (FROM), the recipient (TO), the expiry date
+ * on the "Valido fino al" line and, below, the booking code.
  */
 async function drawCardPage(pdf: PDFDocument, content: VoucherContent, artJpeg: Uint8Array) {
   const page = pdf.addPage([WIDTH, CARD_HEIGHT]);
@@ -117,7 +117,8 @@ async function drawCardPage(pdf: PDFDocument, content: VoucherContent, artJpeg: 
   const sans = await pdf.embedFont(StandardFonts.Helvetica);
   const sansBold = await pdf.embedFont(StandardFonts.HelveticaBold);
 
-  // Nomi: dopo «DA:» (riquadro y 272–312) e «PER:» (y 327–367), fino al bordo destro (x 721).
+  // Names: after "DA:" (from, box y 272–312) and "PER:" (to, y 327–367), up to the right edge (x
+  // 721).
   const nameSize = 16;
   const baseline = (centerY: number) => fromTop(centerY) - nameSize * 0.33;
   const buyer = fit(printable(content.buyer, serif), serif, nameSize, px(721 - 273));
@@ -125,7 +126,7 @@ async function drawCardPage(pdf: PDFDocument, content: VoucherContent, artJpeg: 
   page.drawText(buyer, { x: px(273), y: baseline(292), font: serif, size: nameSize, color: INK });
   page.drawText(recipient, { x: px(287), y: baseline(347), font: serif, size: nameSize, color: INK });
 
-  // Data sulla linea «Valido fino al ____» (x 481–600, y 494).
+  // Date on the "Valido fino al ____" line (x 481–600, y 494).
   const date = printable(content.expiryDate ?? '', sans);
   if (date) {
     const size = 9.5;
@@ -133,7 +134,7 @@ async function drawCardPage(pdf: PDFDocument, content: VoucherContent, artJpeg: 
     page.drawText(date, { x: px(540.5) - width / 2, y: fromTop(489), font: sans, size, color: INK });
   }
 
-  // Codice, centrato tra la scadenza e il nastro (y ~ 522).
+  // Code, centered between the expiry and the ribbon (y ~ 522).
   const label = `${printable(content.codeLabel, sans).toUpperCase()}  `;
   const labelSize = 6.5;
   const codeSize = 9.5;
@@ -151,9 +152,9 @@ async function drawCardPage(pdf: PDFDocument, content: VoucherContent, artJpeg: 
 }
 
 /**
- * Genera il PDF della gift card. Con la grafica del pacchetto (`artJpeg`) la prima pagina è
- * identica all'anteprima del sito e la seconda riassume codice, messaggio e come prenotare;
- * senza (ordini precedenti ai pacchetti) resta la sola pagina disegnata.
+ * Generates the gift card PDF. With the package artwork (`artJpeg`) the first page is identical to
+ * the site preview and the second summarizes code, message and how to book; without it (orders
+ * placed before packages existed) there is only the drawn page.
  */
 export async function createVoucherPdf(
   content: VoucherContent,
@@ -173,9 +174,9 @@ export async function createVoucherPdf(
 }
 
 /**
- * Foglio che accompagna la gift card: non è una seconda carta (niente cornice né titolo «Gift
- * card»), ma il messaggio di chi regala in evidenza e, sotto, come prenotare con codice e scadenza.
- * Senza il prezzo: è un regalo.
+ * Sheet that accompanies the gift card: it is not a second card (no frame or "Gift card" title),
+ * but highlights the giver's message and, below, how to book with code and expiry. Without the
+ * price: it is a gift.
  */
 async function drawInstructionsPage(pdf: PDFDocument, content: VoucherContent, logoPng?: Uint8Array) {
   const page = pdf.addPage([WIDTH, CARD_HEIGHT]);
@@ -194,7 +195,7 @@ async function drawInstructionsPage(pdf: PDFDocument, content: VoucherContent, l
       const logo = await pdf.embedPng(logoPng);
       page.drawImage(logo, { x: left, y: y - 6, width: 26, height: 26 });
     } catch {
-      // logo non leggibile: il foglio esce senza
+      // unreadable logo: the sheet is produced without it
     }
   }
   page.drawText(printable(content.subtitle.toUpperCase(), sans), {
@@ -205,7 +206,7 @@ async function drawInstructionsPage(pdf: PDFDocument, content: VoucherContent, l
     color: GOLD_TEXT,
   });
 
-  // Messaggio personale, in evidenza, firmato da chi regala.
+  // Personal message, highlighted, signed by the giver.
   const message = printable(content.message, serifItalic);
   y -= 46;
   if (message) {
@@ -230,14 +231,14 @@ async function drawInstructionsPage(pdf: PDFDocument, content: VoucherContent, l
     });
     y -= 40;
   } else {
-    // Senza messaggio: per chi è e da chi.
+    // Without a message: who it is for and from.
     page.drawText(printable(`${content.forLabel} ${content.recipient}`, serif), { x: left, y, font: serif, size: 20, color: INK });
     y -= 24;
     page.drawText(printable(`${content.fromLabel} ${content.buyer}`, serif), { x: left, y, font: serif, size: 13, color: MUTED });
     y -= 40;
   }
 
-  // Filetto e istruzioni per prenotare.
+  // Rule and booking instructions.
   page.drawLine({ start: { x: left, y }, end: { x: left + 48, y }, thickness: 0.8, color: GOLD });
   y -= 24;
   page.drawText(printable((content.bookingLabel ?? '').toUpperCase(), sans), { x: left, y, font: sans, size: 7, color: GOLD_TEXT });
@@ -254,7 +255,7 @@ async function drawInstructionsPage(pdf: PDFDocument, content: VoucherContent, l
   page.drawText(printable(content.validUntil, sans), { x: left, y, font: sans, size: 10, color: MUTED });
 }
 
-/** Pagina disegnata (A5 orizzontale): titolo, dettagli, nomi, messaggio, codice e come prenotare. */
+/** Drawn page (A5 landscape): title, details, names, message, code and how to book. */
 async function drawDetailsPage(pdf: PDFDocument, content: VoucherContent, logoPng?: Uint8Array) {
   const page = pdf.addPage([WIDTH, HEIGHT]);
 
@@ -264,7 +265,7 @@ async function drawDetailsPage(pdf: PDFDocument, content: VoucherContent, logoPn
   const sansBold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const text = (value: string, font: PDFFont) => printable(value, font);
 
-  // Fondo crema e doppia cornice dorata.
+  // Cream background and double gold frame.
   page.drawRectangle({ x: 0, y: 0, width: WIDTH, height: HEIGHT, color: CREAM });
   page.drawRectangle({ x: 16, y: 16, width: WIDTH - 32, height: HEIGHT - 32, borderColor: GOLD, borderWidth: 1 });
   page.drawRectangle({ x: 22, y: 22, width: WIDTH - 44, height: HEIGHT - 44, borderColor: GOLD, borderWidth: 0.4 });
@@ -289,13 +290,13 @@ async function drawDetailsPage(pdf: PDFDocument, content: VoucherContent, logoPn
   y -= 28;
   centered(page, text(content.title, serifItalic), y, serifItalic, 19, MUTED);
 
-  // Dettagli della cena (tipo, luogo, valore): una riga sola, piccola.
+  // Dinner details (type, location, value): a single small line.
   if (content.details) {
     y -= 16;
     centered(page, text(content.details, sans), y, sans, 9, MUTED);
   }
 
-  // Filetto dorato.
+  // Gold rule.
   y -= 14;
   page.drawLine({ start: { x: WIDTH / 2 - 36, y }, end: { x: WIDTH / 2 + 36, y }, thickness: 0.8, color: GOLD });
 
@@ -313,7 +314,7 @@ async function drawDetailsPage(pdf: PDFDocument, content: VoucherContent, logoPn
   y -= 18;
   centered(page, text(`${content.fromLabel} ${content.buyer}`, serif), y, serif, 12, MUTED);
 
-  // Codice e validità, in basso.
+  // Code and validity, at the bottom.
   const codeY = 84;
   centered(page, text(content.codeLabel.toUpperCase(), sans), codeY + 22, sans, 7, GOLD_TEXT, 1.6);
   centered(page, content.code, codeY, sansBold, 17, INK, 2.2);

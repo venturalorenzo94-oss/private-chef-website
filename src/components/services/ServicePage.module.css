@@ -18,7 +18,7 @@
   margin: 22px 0 20px;
 }
 
-/* Immagine con cornice dorata sfalsata, come nella pagina Gift card. */
+/* Image with an offset gold frame, as on the Gift card page. */
 .media {
   position: relative;
   margin: 0 18px 18px 0;
@@ -31,7 +31,7 @@
   border: 1px solid var(--gold);
 }
 
-/* Immagine in verticale (le originali sono 9:16): 3/4, così resta quasi intera. */
+/* Portrait image (the originals are 9:16): 3/4, so it stays almost whole. */
 .image {
   position: relative;
   display: block;
@@ -42,7 +42,7 @@
   box-shadow: 0 30px 60px -30px rgba(26, 26, 26, 0.4);
 }
 
-/* Listino menù: righe editoriali come la lista Servizi della Home. */
+/* Menu price list: editorial rows like the Services list on the home page. */
 
 .menus {
   margin-top: clamp(72px, 10vw, 120px);
@@ -142,7 +142,7 @@
   white-space: nowrap;
 }
 
-/* Invito al preventivo */
+/* Invitation to request a quote */
 
 .cta {
   display: flex;

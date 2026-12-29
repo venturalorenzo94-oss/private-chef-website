@@ -1,4 +1,4 @@
-/* Scheda «Chi sono»: pannello di vetro (`.band`) con la foto appoggiata sul bordo inferiore. */
+/* About card: glass panel (`.band`) with the photo resting on the bottom edge. */
 .card {
   display: block;
   color: var(--ink);
@@ -26,15 +26,15 @@
   padding-bottom: clamp(48px, 7vw, 80px);
 }
 
-/* «Chi sono» come titolo della scheda, grande come i titoli di sezione. */
+/* "Chi sono" / "About" as the card title, as large as the section titles. */
 .title {
   font-size: clamp(2.6rem, 5.5vw, 4rem);
   line-height: 1.05;
-  /* Stesso oro scuro della riga «Chef privato · Catering per eventi» (`.eyebrow`). */
+  /* Same dark gold as the "Private chef · Event catering" line (`.eyebrow`). */
   color: var(--gold-text);
 }
 
-/* Filetto dorato che si allunga al passaggio del mouse, come nelle porte. */
+/* Gold rule that lengthens on mouse hover, as in the doors. */
 .rule {
   display: block;
   width: 48px;

@@ -1,4 +1,4 @@
-/* Supplemento di trasferta (pagina Cena privata), dopo il listino dei menù. */
+/* Travel surcharge (Private dinner page), after the menu price list. */
 .travel {
   display: flex;
   flex-direction: column;
@@ -26,7 +26,7 @@
   margin-top: 12px;
 }
 
-/* Riquadro con l'importo, allineato al campo indirizzo. */
+/* Box with the amount, aligned with the address field. */
 .result {
   display: flex;
   flex-direction: column;

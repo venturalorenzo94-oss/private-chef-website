@@ -1,0 +1,31 @@
+# Smoke tests on the published site: they run when Netlify reports a successful deploy to GitHub
+# (pull request previews and production), or manually from Actions → Smoke → Run workflow.
+name: Smoke
+
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: URL of the site to check (e.g. https://www.example.com)
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    if: github.event_name == 'workflow_dispatch' || github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Without a URL the tests would be skipped and the run would be green: better to fail.
+      - run: test -n "$SMOKE_BASE_URL" && npm run test:smoke
+        env:
+          SMOKE_BASE_URL: ${{ github.event.inputs.url || github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}

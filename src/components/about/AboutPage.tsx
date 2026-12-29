@@ -14,7 +14,7 @@ export interface AboutPageProps {
   dict: Dictionary;
 }
 
-/** Pagina «Chi sono»: presentazione di Marco con foto, poi l'invito al preventivo. */
+/** About page: introduction of Marco with a photo, then the invitation to request a quote. */
 export function AboutPage({ lang, dict }: Readonly<AboutPageProps>) {
   const content = dict.aboutPage;
   const cta = dict.servicePage;
@@ -27,7 +27,8 @@ export function AboutPage({ lang, dict }: Readonly<AboutPageProps>) {
           {dict.backHome}
         </Link>
         <div className={styles.grid}>
-          {/* Ingresso solo CSS: contenuto visibile all'apertura, non attende il JavaScript. */}
+          {/* CSS-only entrance: content visible when the page opens, without waiting for
+              JavaScript. */}
           <div className={`${styles.copy} enter`}>
             <span className="eyebrow">{content.eyebrow}</span>
             <h1 className={styles.title}>{content.title}</h1>

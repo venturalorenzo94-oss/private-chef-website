@@ -32,7 +32,7 @@ import {
 } from '@/lib/gift-card-vouchers';
 import { formatPrice } from '@/lib/gift-cards';
 
-/** Pagina riservata: fuori dai motori di ricerca. */
+/** Restricted page: kept out of search engines. */
 export const metadata: Metadata = {
   title: 'Gestione gift card',
   robots: { index: false, follow: false },
@@ -64,7 +64,7 @@ function emailState(record: VoucherRecord, kind: VoucherEmail): string {
   return `inviata il ${formatDateTime(state)}`;
 }
 
-/** Scheda di una gift card: stato, dati dell'ordine, e-mail e azioni possibili. */
+/** Details of one gift card: status, order data, emails and available actions. */
 function VoucherDetails({ record, now }: Readonly<{ record: VoucherRecord; now: Date }>) {
   const expired = isVoucherExpired(record, now);
   const emails = VOUCHER_EMAILS.filter((kind) => kind !== 'recipient' || record.order.deliverTo === 'recipient');
@@ -111,7 +111,7 @@ function VoucherDetails({ record, now }: Readonly<{ record: VoucherRecord; now: 
   );
 }
 
-/** Elenco di tutte le gift card, quelle in attesa di pagamento per prime. */
+/** List of all gift cards, those awaiting payment first. */
 function VoucherList({ records, now }: Readonly<{ records: VoucherRecord[]; now: Date }>) {
   if (records.length === 0) return <p>Ancora nessuna gift card.</p>;
   const sorted = [...records.filter((r) => r.status === 'pending'), ...records.filter((r) => r.status !== 'pending')];
@@ -146,9 +146,9 @@ function VoucherList({ records, now }: Readonly<{ records: VoucherRecord[]; now:
 }
 
 /**
- * Pagina di Marco per le gift card: cerca un codice (es. alla cena), conferma i pagamenti con
- * bonifico / TWINT, segna le gift card usate e scarica i PDF. Si apre anche dal link nell'e-mail
- * di un nuovo ordine. Serve la password (una volta per dispositivo). Solo in italiano.
+ * Marco's gift card page: looks up a code (e.g. at the dinner), confirms bank transfer / TWINT
+ * payments, marks gift cards as used and downloads the PDFs. It also opens from the link in the new
+ * order email. Requires the password (once per device). Italian only.
  */
 export default async function AdminGiftCardPage({
   params,
@@ -181,7 +181,7 @@ export default async function AdminGiftCardPage({
       const store = await voucherStore();
       [records, record] = await Promise.all([listVouchers(store), code ? getVoucher(store, code) : null]);
     } catch (error) {
-      console.error('[gift card] elenco delle gift card non leggibile', error);
+      console.error('[gift card] could not read the gift card list', error);
       failed = true;
     }
 

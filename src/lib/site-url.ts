@@ -1,11 +1,10 @@
-// Risoluzione e validazione dell'URL_Base del sito.
-// Il modulo non ha import: viene caricato anche da `next.config.ts`,
-// fuori dal bundler dell'applicazione.
+// Resolution and validation of the site's base URL. The module has no imports: it is also loaded by
+// `next.config.ts`, outside the application bundler.
 
-/** Nome della variabile d'ambiente che contiene l'URL_Base. */
+/** Name of the environment variable that contains the base URL. */
 export const SITE_URL_ENV = 'SITE_URL';
 
-/** URL_Base usato quando `SITE_URL` è assente o vuota. */
+/** Base URL used when `SITE_URL` is missing or empty. */
 export const DEFAULT_BASE_URL = 'http://localhost:3000';
 
 const ALLOWED_PROTOCOLS = new Set(['http:', 'https:']);
@@ -16,15 +15,15 @@ function stripTrailingSlashes(value: string): string {
 
 function invalidBaseUrlError(raw: string): Error {
   return new Error(
-    `URL_Base non valido: ${SITE_URL_ENV}="${raw}". Usare un URL assoluto http(s), es. https://www.example.com`,
+    `Invalid base URL: ${SITE_URL_ENV}="${raw}". Use an absolute http(s) URL, e.g. https://www.example.com`,
   );
 }
 
 /**
- * Restituisce l'URL_Base normalizzato (`origin + pathname`, senza barre finali;
- * query e frammento vengono scartati).
- * - `undefined`, stringa vuota o solo spazi → `DEFAULT_BASE_URL`.
- * - URL non assoluto o con schema diverso da http/https → lancia un `Error`.
+ * Returns the normalized base URL (`origin + pathname`, without trailing slashes; query and
+ * fragment are dropped).
+ * - `undefined`, empty or whitespace-only string → `DEFAULT_BASE_URL`.
+ * - URL that is not absolute or has a scheme other than http/https → throws an `Error`.
  */
 export function resolveBaseUrl(raw: string | undefined): string {
   if (raw === undefined || raw.trim() === '') {
@@ -46,14 +45,14 @@ export function resolveBaseUrl(raw: string | undefined): string {
 }
 
 /**
- * Unisce `base` e `path` con una sola `/`: rimuove le barre finali da `base`
- * e quelle iniziali da `path`.
+ * Joins `base` and `path` with a single `/`: removes trailing slashes from `base` and leading ones
+ * from `path`.
  */
 export function absoluteUrl(base: string, path: string): string {
   return `${stripTrailingSlashes(base)}/${path.replace(/^\/+/, '')}`;
 }
 
-/** URL_Base derivato da `process.env.SITE_URL`. */
+/** Base URL derived from `process.env.SITE_URL`. */
 export function getBaseUrl(): string {
   return resolveBaseUrl(process.env[SITE_URL_ENV]);
 }

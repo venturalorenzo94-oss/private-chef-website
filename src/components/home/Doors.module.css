@@ -1,14 +1,14 @@
 .doors {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  /* Stessi margini laterali dei pannelli di vetro (vedi `.band` in globals.css). */
+  /* Same side margins as the glass panels (see `.band` in globals.css). */
   margin-inline: max(var(--panel-inset), calc((100% - var(--wrap-max)) / 2));
 }
 
 /*
- * Il margine esterno di ogni metà riproduce quello della colonna `.wrap`: le percentuali del
- * padding di un elemento di griglia si riferiscono alla sua area, cioè a metà pagina,
- * quindi `100% - wrap-max / 2` è lo spazio fuori dalla colonna.
+ * The outer margin of each half reproduces that of the `.wrap` column: padding percentages of a
+ * grid item refer to its area, i.e. half the page, so `100% - wrap-max / 2` is the space outside
+ * the column.
  */
 .door {
   --outer: calc(max(0px, 100% - var(--wrap-max) / 2));
@@ -38,7 +38,7 @@
   backdrop-filter: var(--glass-blur);
   color: var(--ink);
   --muted: #4d4842;
-  --gold-text: #6e5205;
+  --gold-text: #634a05; /* like the glass panels in globals.css */
 }
 
 .inner {
@@ -54,7 +54,7 @@
   font-size: clamp(2rem, 4vw, 2.8rem);
 }
 
-/* Filetto dorato che si allunga al passaggio del mouse. */
+/* Gold rule that lengthens on mouse hover. */
 .rule {
   display: block;
   width: 48px;
@@ -95,7 +95,7 @@
   transform: translateX(8px);
 }
 
-/* Oro pieno: su nero il contrasto è sufficiente anche per i testi piccoli. */
+/* Solid gold: on black the contrast is enough for small text too. */
 .gift .eyebrow {
   color: var(--gold);
 }

@@ -5,15 +5,15 @@ import { formatPrice, orderDescription } from './gift-cards';
 import { getDictionary } from './i18n/get-dictionary';
 
 /**
- * Ordini gift card pagati fuori da Stripe, con bonifico o TWINT: istruzioni via e-mail a chi
- * compra e link a Marco alla pagina di gestione (con password) per confermare il pagamento; da lì scarica il PDF o invia la
- * gift card via e-mail (`buildGiftCardEmails`).
+ * Gift card orders paid outside Stripe, by bank transfer or TWINT: emailed instructions for the
+ * buyer and a link for Marco to the (password-protected) management page to confirm the payment;
+ * from there he downloads the PDF or emails the gift card (`buildGiftCardEmails`).
  */
 
-/** Dati della gift card usati nelle e-mail e nel riepilogo per Marco. */
+/** Gift card data used in the emails and in Marco's summary. */
 export type ManualOrderData = Pick<VoucherRecord, 'order' | 'code' | 'expires'>;
 
-/** Coordinate per il pagamento, da variabili d'ambiente: ognuna è facoltativa. */
+/** Payment details, from environment variables: each one is optional. */
 export interface PaymentDetails {
   iban: string | null;
   holder: string | null;
@@ -28,7 +28,7 @@ export function paymentDetails(): PaymentDetails {
 
 export const hasPaymentDetails = (d: PaymentDetails) => Boolean(d.iban || d.twint);
 
-/** Righe «Etichetta: valore» con importo, causale e coordinate (quelle configurate). */
+/** "Label: value" lines with amount, payment reference and details (those configured). */
 export function paymentLines(data: ManualOrderData, details: PaymentDetails): Array<[label: string, value: string]> {
   const { order } = data;
   const t = getDictionary(order.lang).giftCard.payment;
@@ -42,7 +42,7 @@ export function paymentLines(data: ManualOrderData, details: PaymentDetails): Ar
   return lines;
 }
 
-/** E-mail a chi compra con i dati per il bonifico / TWINT, nella sua lingua. */
+/** Email to the buyer with the bank transfer / TWINT details, in their language. */
 export function transferEmail(data: ManualOrderData, details: PaymentDetails): OutgoingEmail {
   const { order, code } = data;
   const dict = getDictionary(order.lang);
@@ -71,7 +71,7 @@ export function transferEmail(data: ManualOrderData, details: PaymentDetails): O
   };
 }
 
-/** Riepilogo dell'ordine per Marco, sempre in italiano. */
+/** Order summary for Marco, always in Italian. */
 export function orderSummaryLines(data: ManualOrderData): string[] {
   const { order } = data;
   const it = getDictionary('it');
@@ -90,7 +90,7 @@ export function orderSummaryLines(data: ManualOrderData): string[] {
   ];
 }
 
-/** Notifica a Marco di un ordine con bonifico / TWINT, con il link per confermare il pagamento. */
+/** Notification to Marco of a bank transfer / TWINT order, with the link to confirm the payment. */
 export function chefOrderEmail(data: ManualOrderData, manageUrl: string): OutgoingEmail {
   const chefEmail = getDictionary('it').footer.email;
   return {

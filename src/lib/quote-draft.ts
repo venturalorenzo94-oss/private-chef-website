@@ -1,15 +1,15 @@
 import type { PlaceSuggestion } from './geo';
 
 /**
- * Bozza del modulo Preventivo in `sessionStorage`, usata solo per il cambio di lingua (che apre
- * la stessa pagina nell'altra lingua): ricaricando la pagina o tornandoci da un'altra il modulo
- * riparte vuoto. Le scelte (chip) sono salvate per posizione e non per testo, perché le
- * etichette cambiano con la lingua.
+ * Quote form draft in `sessionStorage`, used only for the language change (which opens the same
+ * page in the other language): when reloading the page or returning to it from another one, the
+ * form starts empty. Choices (chips) are saved by position and not by text, because the labels
+ * change with the language.
  */
 export interface FormDraft {
-  /** Campi di testo per `name`. */
+  /** Text fields by `name`. */
   fields: Record<string, string>;
-  /** Per ogni gruppo di checkbox/radio, gli indici delle opzioni selezionate. */
+  /** For each checkbox/radio group, the indices of the selected options. */
   choices: Record<string, number[]>;
 }
 
@@ -20,9 +20,9 @@ export interface VenueDraft {
 
 const FORM_KEY = 'quote-draft:form';
 const VENUE_KEY = 'quote-draft:venue';
-/** Istante del clic sul cambio di lingua dalla pagina Preventivo. */
+/** Instant of the click on the language switcher from the Quote page. */
 const CARRY_KEY = 'quote-draft:carry';
-/** Entro quanto la pagina nell'altra lingua deve aprirsi per riprendere la bozza. */
+/** How soon the page in the other language must open for the draft to be resumed. */
 const CARRY_MAX_AGE_MS = 15_000;
 
 function read<T>(key: string): T | null {
@@ -38,7 +38,7 @@ function write(key: string, value: unknown): void {
   try {
     window.sessionStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // Storage non disponibile (navigazione privata, quota): la bozza semplicemente non si salva.
+    // Storage unavailable (private browsing, quota): the draft is simply not saved.
   }
 }
 
@@ -46,35 +46,38 @@ function remove(key: string): void {
   try {
     window.sessionStorage.removeItem(key);
   } catch {
-    // Storage non disponibile: niente da togliere.
+    // Storage unavailable: nothing to remove.
   }
 }
 
-/** Segna che si sta passando all'altra lingua: la pagina che si apre riprenderà la bozza. */
+/**
+ * Marks that the user is switching to the other language: the page that opens will resume the
+ * draft.
+ */
 export const carryDraft = () => write(CARRY_KEY, Date.now());
 
-/** Istante dell'ultimo cambio di lingua dalla pagina Preventivo, se c'è. */
+/** Instant of the last language change from the Quote page, if any. */
 export const draftCarriedAt = () => read<number>(CARRY_KEY);
 
-/** Vero se la pagina è stata aperta da un cambio di lingua appena avvenuto. */
+/** True if the page was opened by a language change that just happened. */
 export function isDraftCarried(): boolean {
   const at = draftCarriedAt();
   return typeof at === 'number' && Date.now() - at < CARRY_MAX_AGE_MS;
 }
 
-/** Toglie l'indicazione di cambio lingua (es. ricaricando la pagina). */
+/** Removes the language change mark (e.g. when reloading the page). */
 export const endDraftCarry = () => remove(CARRY_KEY);
 
-/** Cancellano le bozze quando la pagina non arriva da un cambio di lingua. */
+/** They delete the drafts when the page does not come from a language change. */
 export const clearFormDraft = () => remove(FORM_KEY);
 export const clearVenueDraft = () => remove(VENUE_KEY);
 
-/** Le bozze si riprendono solo dopo un cambio di lingua. */
+/** Drafts are resumed only after a language change. */
 export const loadFormDraft = () => (isDraftCarried() ? read<FormDraft>(FORM_KEY) : null);
 export const loadVenueDraft = () => (isDraftCarried() ? read<VenueDraft>(VENUE_KEY) : null);
 export const saveVenueDraft = (draft: VenueDraft) => write(VENUE_KEY, draft);
 
-/** Campi gestiti altrove (l'indirizzo ha uno stato proprio) o derivati. */
+/** Fields managed elsewhere (the address has its own state) or derived. */
 const isSkipped = (el: HTMLInputElement | HTMLTextAreaElement, skip: readonly string[]) =>
   !el.name || el.type === 'hidden' || skip.includes(el.name);
 
@@ -85,7 +88,7 @@ function controls(form: HTMLFormElement) {
   );
 }
 
-/** Salva lo stato corrente del modulo, escludendo i campi in `skip`. */
+/** Saves the current state of the form, excluding the fields in `skip`. */
 export function saveFormDraft(form: HTMLFormElement, skip: readonly string[]): void {
   const draft: FormDraft = { fields: {}, choices: {} };
   const groupIndex: Record<string, number> = {};
@@ -103,9 +106,9 @@ export function saveFormDraft(form: HTMLFormElement, skip: readonly string[]): v
 }
 
 /**
- * Ripristina le scelte simulando il clic (così scattano gli `onChange` di React, ad es. il campo
- * «Altro» o l'abilitazione dell'indirizzo); i campi di testo vanno poi riempiti con
- * `restoreFields`, dopo il render che mostra quelli condizionali.
+ * Restores the choices by simulating clicks (so React's `onChange` handlers fire, e.g. the "Other"
+ * field or enabling the address); text fields must then be filled in with `restoreFields`, after
+ * the render that shows the conditional ones.
  */
 export function restoreChoices(form: HTMLFormElement, draft: FormDraft, skip: readonly string[]): void {
   const groups: Record<string, HTMLInputElement[]> = {};

@@ -39,7 +39,7 @@
   background: var(--line);
 }
 
-/* Testo scritto dall'utente, da usare così com'è se l'indirizzo non è tra i suggerimenti. */
+/* Text written by the user, to be used as it is if the address is not among the suggestions. */
 .typed .secondary {
   font-style: italic;
   color: var(--gold-text);
@@ -75,7 +75,7 @@
   color: var(--gold-text);
 }
 
-/* Avviso di possibile costo di trasferta (oltre 100 km). */
+/* Warning of a possible travel cost (beyond 100 km). */
 .warning {
   display: block;
   margin-top: 6px;

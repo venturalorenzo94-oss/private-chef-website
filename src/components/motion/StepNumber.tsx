@@ -1,12 +1,14 @@
 import { Reveal } from './Reveal';
 
 export interface StepNumberProps {
-  /** Indice da 0: il numero mostrato è `index + 1` su due cifre, il ritardo `index × 0.12s`. */
+  /**
+   * Zero-based index: the number shown is `index + 1` with two digits, the delay `index × 0.12s`.
+   */
   index: number;
   className?: string;
 }
 
-/** Numero di passo («01», «02», …) che entra con scala 0.7 → 1 e un leggero overshoot. */
+/** Step number ("01", "02", …) that enters with scale 0.7 → 1 and a slight overshoot. */
 export function StepNumber({ index, className }: Readonly<StepNumberProps>) {
   return (
     <Reveal

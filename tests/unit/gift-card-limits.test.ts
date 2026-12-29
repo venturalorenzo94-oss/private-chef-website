@@ -15,19 +15,19 @@ import {
 const today = new Date('2026-12-20T10:00:00Z');
 const tomorrow = new Date('2026-12-21T09:00:00Z');
 
-describe('limite degli ordini con bonifico / TWINT', () => {
-  it('al massimo 3 ordini al giorno dallo stesso indirizzo, di nuovo il giorno dopo', async () => {
+describe('bank transfer / TWINT order limit', () => {
+  it('at most 3 orders a day from the same address, available again the next day', async () => {
     const store = memoryStore();
     for (let i = 0; i < MAX_ORDERS_PER_IP_PER_DAY; i++) {
       expect(await checkAndCountOrder(store, 'ip-a', today)).toBe('ok');
     }
     expect(await checkAndCountOrder(store, 'ip-a', today)).toBe('ip-limit');
-    // Un altro indirizzo può ancora ordinare, e il giorno dopo si riparte.
+    // Another address can still order, and the next day the count restarts.
     expect(await checkAndCountOrder(store, 'ip-b', today)).toBe('ok');
     expect(await checkAndCountOrder(store, 'ip-a', tomorrow)).toBe('ok');
   });
 
-  it('al massimo 30 ordini al giorno in totale, anche da indirizzi diversi', async () => {
+  it('at most 30 orders a day in total, even from different addresses', async () => {
     const store = memoryStore();
     for (let i = 0; i < MAX_ORDERS_PER_DAY; i++) {
       expect(await checkAndCountOrder(store, `ip-${i}`, today)).toBe('ok');
@@ -36,13 +36,13 @@ describe('limite degli ordini con bonifico / TWINT', () => {
     expect(await checkAndCountOrder(store, null, today)).toBe('daily-limit');
   });
 
-  it('un ordine rifiutato non consuma il limite', async () => {
+  it('a rejected order does not count towards the limit', async () => {
     const store = memoryStore();
     for (let i = 0; i < 5; i++) await checkAndCountOrder(store, 'ip-a', today);
     expect(await store.get('2026-12-20/all')).toBe(MAX_ORDERS_PER_IP_PER_DAY);
   });
 
-  it('non salva l’indirizzo IP in chiaro', () => {
+  it('does not store the IP address in plain text', () => {
     const key = ipKey('203.0.113.7', 'segreto');
     expect(key).toMatch(/^[0-9a-f]{32}$/);
     expect(key).not.toContain('203');
@@ -50,29 +50,29 @@ describe('limite degli ordini con bonifico / TWINT', () => {
   });
 });
 
-describe('trappola anti-bot', () => {
+describe('anti-bot trap', () => {
   const form = (fields: Record<string, string>) => {
     const data = new FormData();
     for (const [name, value] of Object.entries(fields)) data.set(name, value);
     return data;
   };
 
-  it('lascia passare chi compila il modulo normalmente', () => {
+  it('lets through anyone who fills in the form normally', () => {
     expect(isLikelyBot(form({ [HONEYPOT_FIELD]: '', [ELAPSED_FIELD]: '45000' }))).toBe(false);
   });
 
-  it('ferma chi compila il campo nascosto, chi invia in pochi istanti o senza tempo', () => {
+  it('stops anyone who fills in the hidden field, submits within moments or without a time', () => {
     expect(isLikelyBot(form({ [HONEYPOT_FIELD]: 'https://spam.example', [ELAPSED_FIELD]: '45000' }))).toBe(true);
     expect(isLikelyBot(form({ [HONEYPOT_FIELD]: '', [ELAPSED_FIELD]: '800' }))).toBe(true);
     expect(isLikelyBot(form({}))).toBe(true);
   });
 });
 
-describe('limite delle password sbagliate di Marco', () => {
+describe('limit on wrong passwords for Marco', () => {
   const now = new Date('2026-12-20T10:15:00Z');
   const nextHour = new Date('2026-12-20T11:00:00Z');
 
-  it('dopo 5 errori dallo stesso indirizzo blocca per l’ora, non gli altri indirizzi', async () => {
+  it('after 5 errors from the same address blocks it for the hour, not other addresses', async () => {
     const store = memoryStore();
     for (let i = 0; i < MAX_FAILED_LOGINS_PER_IP_PER_HOUR; i++) {
       expect(await isLoginBlocked(store, 'ip-a', now)).toBe(false);
@@ -83,7 +83,7 @@ describe('limite delle password sbagliate di Marco', () => {
     expect(await isLoginBlocked(store, 'ip-a', nextHour)).toBe(false);
   });
 
-  it('blocca anche i tentativi da molti indirizzi diversi', async () => {
+  it('also blocks attempts from many different addresses', async () => {
     const store = memoryStore();
     for (let i = 0; i < MAX_FAILED_LOGINS_PER_HOUR; i++) await countFailedLogin(store, `ip-${i}`, now);
     expect(await isLoginBlocked(store, 'ip-nuovo', now)).toBe(true);

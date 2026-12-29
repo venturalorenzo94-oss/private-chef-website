@@ -1,51 +1,63 @@
-# Deploy e controlli
+# Deploy and checks
 
 ## Netlify
 
-Il file [`netlify.toml`](../netlify.toml) configura la build Next.js e la directory di pubblicazione `.next`, e registra esplicitamente il runtime Next.js di Netlify (`@netlify/plugin-nextjs`, installato come dipendenza di sviluppo) che serve le pagine e il redirect della radice `/` verso `/it` o `/en`. Senza il runtime, Netlify pubblica `.next` come file statici e ogni URL risponde 404. Il deploy deve eseguire la build: pubblicare direttamente i sorgenti non rende disponibili le pagine del sito.
+The [`netlify.toml`](../netlify.toml) file configures the Next.js build and the `.next` publish directory, and explicitly registers Netlify's Next.js runtime (`@netlify/plugin-nextjs`, installed as a development dependency), which serves the pages and the redirect of the root `/` to `/it` or `/en`. Without the runtime, Netlify publishes `.next` as static files and every URL returns 404. The deploy must run the build: publishing the source files directly does not make the site's pages available.
 
-Le variabili d'ambiente vanno in *Site configuration → Environment variables* (elenco in [`.env.example`](../.env.example)). Netlify Blobs, usato per le gift card e per i limiti anti-spam, non richiede configurazione: è disponibile in automatico nelle funzioni del sito.
+Environment variables go in *Site configuration → Environment variables* (list in [`.env.example`](../.env.example)). Netlify Blobs, used for the gift cards and the anti-spam limits, needs no configuration: it is automatically available in the site's functions.
 
 ### `SITE_URL`
 
-| Variabile  | Descrizione                                                 | Esempio                                | Valore predefinito      |
+| Variable   | Description                                                 | Example                                | Default                 |
 | ---------- | ----------------------------------------------------------- | -------------------------------------- | ----------------------- |
-| `SITE_URL` | URL_Base assoluto del sito (canonical, hreflang, Open Graph, link nelle e-mail) | `https://www.example.com` | `http://localhost:3000` |
+| `SITE_URL` | Absolute base URL of the site (canonical, hreflang, Open Graph, links in emails) | `https://www.example.com` | `http://localhost:3000` |
 
-- Se `SITE_URL` non è impostata (o è vuota) viene usato `http://localhost:3000`.
-- Se `SITE_URL` non è un URL assoluto `http`/`https`, la build fallisce con un messaggio d'errore.
-- L'URL_Base viene fissato al momento della build: **cambiare `SITE_URL` richiede una nuova build**.
+- If `SITE_URL` is not set (or is empty), `http://localhost:3000` is used.
+- If `SITE_URL` is not an absolute `http`/`https` URL, the build fails with an error message.
+- The base URL is fixed at build time: **changing `SITE_URL` requires a new build**.
 
-### Webhook di Stripe
+### Stripe webhook
 
-Dashboard Stripe → Sviluppatori → Webhook: endpoint `https://<sito>/api/stripe/webhook`, eventi `checkout.session.completed` e `checkout.session.async_payment_succeeded`. Il segreto (`whsec_…`) va in `STRIPE_WEBHOOK_SECRET`.
+Stripe Dashboard → Developers → Webhooks: endpoint `https://<site>/api/stripe/webhook`, events `checkout.session.completed` and `checkout.session.async_payment_succeeded`. The secret (`whsec_…`) goes in `STRIPE_WEBHOOK_SECRET`.
 
-## Avvio in locale
+## Running locally
 
-- `npm run dev`: e-mail salvate in `.gift-card-outbox/`, gift card in `.gift-card-data/`, limiti contati in memoria.
-- `npm run start` (dopo `npm run build`) gira in modalità produzione: servono `RESEND_API_KEY` e Netlify Blobs, quindi per provare i pagamenti in locale conviene `npm run dev` oppure `netlify dev`.
-- Per ricevere i webhook di Stripe in locale: `stripe listen --forward-to localhost:3000/api/stripe/webhook`.
+- `npm run dev`: emails saved in `.gift-card-outbox/`, gift cards in `.gift-card-data/`, limits counted in memory.
+- `npm run start` (after `npm run build`) runs in production mode: it needs `RESEND_API_KEY` and Netlify Blobs, so to try payments locally use `npm run dev` or `netlify dev`.
+- To receive Stripe webhooks locally: `stripe listen --forward-to localhost:3000/api/stripe/webhook`.
 
-## Intestazioni di sicurezza
+## Security headers
 
-Definite in [`next.config.ts`](../next.config.ts) per tutte le pagine:
+Defined in [`next.config.ts`](../next.config.ts) for all pages:
 
-- **Content-Security-Policy** senza nonce, così le pagine restano statiche. Script e stili inline sono permessi (Next.js li usa per l'idratazione); le connessioni esterne sono limitate a Photon (suggerimenti degli indirizzi), i moduli possono andare solo al sito e a Stripe Checkout, e il sito non può essere incorniciato in altre pagine.
-- `Referrer-Policy: strict-origin-when-cross-origin`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Permissions-Policy` (niente fotocamera, microfono, posizione, pagamenti dal browser), `Strict-Transport-Security` per un anno.
-- La pagina di gestione delle gift card e le API delle gift card hanno in più `Cache-Control: private, no-store` e `X-Robots-Tag: noindex`, e sono escluse in `robots.txt`.
+- **Content-Security-Policy** without nonces, so pages stay static. Inline scripts and styles are allowed (Next.js uses them for hydration); external connections are limited to Photon (address suggestions), forms can only go to the site and to Stripe Checkout, and the site cannot be framed in other pages.
+- `Referrer-Policy: strict-origin-when-cross-origin`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Permissions-Policy` (no camera, microphone, location or payments from the browser), `Strict-Transport-Security` for one year.
+- The gift card management page and the gift card APIs also have `Cache-Control: private, no-store` and `X-Robots-Tag: noindex`, and are excluded in `robots.txt`.
 
-Se si aggiunge un servizio esterno chiamato dal browser (script, font, API), va aggiunto alla CSP, altrimenti il browser lo blocca.
+If an external service called by the browser (script, font, API) is added, it must be added to the CSP, otherwise the browser blocks it.
 
-## Integrazione continua
+## Continuous integration
 
-[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) esegue a ogni pull request (e a ogni push su `main`) installazione, lint, controllo dei tipi, test e build.
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on every pull request (and every push to `main`):
 
-## Test smoke
+1. installation, lint and type checking;
+2. unit and property-based tests with coverage: the run fails if it drops below the thresholds in [`vitest.config.mts`](../vitest.config.mts), and the summary appears on the run page;
+3. build;
+4. end-to-end and accessibility tests with Playwright ([tests/e2e](../tests/e2e/README.md));
+5. Lighthouse on the main pages ([`lighthouserc.json`](../lighthouserc.json)): accessibility below 95, best practices or SEO below 90 make the run fail, performance below 80 only gives a warning (it varies a lot on CI machines). The reports can be downloaded from the run page.
 
-I test smoke HTTP (`tests/smoke/`) sono pensati per verificare il sito compilato e avviato e vengono attivati dalla variabile `SMOKE_BASE_URL`; senza di essa sono saltati, così `npm test` resta veloce. Al momento la cartella non contiene ancora test. Utilizzo previsto:
+Other automatic checks:
+
+- [`codeql.yml`](../.github/workflows/codeql.yml): security analysis of the code with CodeQL, on every pull request and every Monday. It only runs on public repositories (private ones need a paid plan).
+- [`dependabot.yml`](../.github/dependabot.yml): weekly pull requests to update npm packages (minor and patch grouped; Next.js patch only) and monthly ones for GitHub actions.
+- [`smoke.yml`](../.github/workflows/smoke.yml): smoke tests after every deploy (below).
+
+## Smoke tests
+
+The HTTP smoke tests (`tests/smoke/`) check a running or published site: pages, redirects, 404, security headers, robots and sitemap. They start automatically after every successful deploy on Netlify ([`smoke.yml`](../.github/workflows/smoke.yml)) and can be run by hand:
 
 ```bash
-npm run build && npm run start
-# in un altro terminale
-SMOKE_BASE_URL=http://localhost:3000 npm test
+SMOKE_BASE_URL=https://<deploy-url> npm run test:smoke
 ```
+
+Details in [tests/smoke](../tests/smoke/site.test.md).

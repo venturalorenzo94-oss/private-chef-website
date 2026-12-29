@@ -1,18 +1,18 @@
 import { createHash } from 'node:crypto';
 
 /**
- * Limiti contati in Netlify Blobs, per indirizzo IP e in totale. Solo lato server.
- * - Ordini con bonifico / TWINT al giorno: l'unico percorso che invia e-mail (a chi compra e a
- *   Marco) prima di un pagamento. La trappola anti-bot è in `gift-card-antibot.ts`.
- * - Password sbagliate all'ora sulla pagina di gestione di Marco: contro i tentativi a raffica.
+ * Limits counted in Netlify Blobs, per IP address and in total. Server only.
+ * - Bank transfer / TWINT orders per day: the only path that sends emails (to the buyer and to
+ *   Marco) before a payment. The anti-bot trap is in `gift-card-antibot.ts`.
+ * - Wrong passwords per hour on Marco's management page: against rapid-fire attempts.
  */
 
-/** Ordini con bonifico / TWINT al giorno dallo stesso indirizzo IP. */
+/** Bank transfer / TWINT orders per day from the same IP address. */
 export const MAX_ORDERS_PER_IP_PER_DAY = 3;
-/** Ordini con bonifico / TWINT al giorno in totale: tetto alle e-mail che possono arrivare a Marco. */
+/** Bank transfer / TWINT orders per day in total: a cap on the emails Marco can receive. */
 export const MAX_ORDERS_PER_DAY = 30;
 
-/** Contatori persistenti (Netlify Blobs in produzione, memoria in sviluppo e nei test). */
+/** Persistent counters (Netlify Blobs in production, memory in development and tests). */
 export interface CounterStore {
   get(key: string): Promise<number>;
   set(key: string, value: number): Promise<void>;
@@ -20,16 +20,16 @@ export interface CounterStore {
 
 export type LimitResult = 'ok' | 'ip-limit' | 'daily-limit';
 
-/** Giorno di calendario (UTC) dell'ordine, es. `2026-12-20`. */
+/** Calendar day (UTC) of the order, e.g. `2026-12-20`. */
 const day = (now: Date) => now.toISOString().slice(0, 10);
 
-/** Impronta dell'IP: nei contatori non resta l'indirizzo in chiaro. */
+/** Hash of the IP: the plain address is not kept in the counters. */
 export const ipKey = (ip: string, salt: string) => createHash('sha256').update(`${salt}:${ip}`).digest('hex').slice(0, 32);
 
 /**
- * Controlla i limiti e, se l'ordine può passare, lo conta. Senza IP (intestazioni mancanti) vale
- * solo il limite totale. I contatori non sono atomici: due ordini nello stesso istante possono
- * superare il limite di uno, che per questo uso va bene.
+ * Checks the limits and, if the order can go through, counts it. Without an IP (missing headers)
+ * only the total limit applies. The counters are not atomic: two orders at the same instant can
+ * exceed the limit by one, which is fine for this use.
  */
 export async function checkAndCountOrder(
   store: CounterStore,
@@ -47,36 +47,40 @@ export async function checkAndCountOrder(
   return 'ok';
 }
 
-/** Password sbagliate all'ora dallo stesso indirizzo IP, prima del blocco. */
+/** Wrong passwords per hour from the same IP address, before blocking. */
 export const MAX_FAILED_LOGINS_PER_IP_PER_HOUR = 5;
 /**
- * Password sbagliate all'ora in totale: ferma anche i tentativi da molti indirizzi. Chi ha già il
- * cookie resta dentro; nel caso peggiore Marco aspetta l'ora successiva per entrare da un nuovo dispositivo.
+ * Wrong passwords per hour in total: also stops attempts from many addresses. Whoever already has
+ * the cookie stays logged in; in the worst case Marco waits for the next hour to log in from a new
+ * device.
  */
 export const MAX_FAILED_LOGINS_PER_HOUR = 50;
 
-/** Ora (UTC) del tentativo, es. `2026-12-20T10`. */
+/** Hour (UTC) of the attempt, e.g. `2026-12-20T10`. */
 const hour = (now: Date) => now.toISOString().slice(0, 13);
 
 function loginKeys(ipHash: string | null, now: Date) {
   return { total: `login/${hour(now)}/all`, perIp: ipHash ? `login/${hour(now)}/ip/${ipHash}` : null };
 }
 
-/** Vero se da questo indirizzo (o in totale) ci sono già troppe password sbagliate in quest'ora. */
+/**
+ * True if there have already been too many wrong passwords this hour from this address (or in
+ * total).
+ */
 export async function isLoginBlocked(store: CounterStore, ipHash: string | null, now: Date): Promise<boolean> {
   const { total, perIp } = loginKeys(ipHash, now);
   const [all, fromIp] = await Promise.all([store.get(total), perIp ? store.get(perIp) : 0]);
   return fromIp >= MAX_FAILED_LOGINS_PER_IP_PER_HOUR || all >= MAX_FAILED_LOGINS_PER_HOUR;
 }
 
-/** Conta una password sbagliata. */
+/** Counts a wrong password. */
 export async function countFailedLogin(store: CounterStore, ipHash: string | null, now: Date): Promise<void> {
   const { total, perIp } = loginKeys(ipHash, now);
   const [all, fromIp] = await Promise.all([store.get(total), perIp ? store.get(perIp) : 0]);
   await Promise.all([store.set(total, all + 1), perIp ? store.set(perIp, fromIp + 1) : null]);
 }
 
-/** Contatori in memoria: in sviluppo (fuori da Netlify) e nei test. */
+/** In-memory counters: in development (outside Netlify) and in tests. */
 export function memoryStore(): CounterStore {
   const values = new Map<string, number>();
   return {
@@ -85,10 +89,10 @@ export function memoryStore(): CounterStore {
   };
 }
 
-/** Contatori del processo, usati in sviluppo (fuori da Netlify Blobs non c'è un archivio). */
+/** Per-process counters, used in development (outside Netlify Blobs there is no store). */
 const devStore = memoryStore();
 
-/** Contatori su Netlify Blobs (store «gift-card-orders»). */
+/** Counters on Netlify Blobs ("gift-card-orders" store). */
 async function blobsStore(): Promise<CounterStore> {
   const { getStore } = await import('@netlify/blobs');
   const store = getStore({ name: 'gift-card-orders', consistency: 'strong' });
@@ -98,7 +102,9 @@ async function blobsStore(): Promise<CounterStore> {
   };
 }
 
-/** Esegue `run` sui contatori di Netlify Blobs; in sviluppo, senza Blobs, su quelli in memoria. */
+/**
+ * Runs `run` on the Netlify Blobs counters; in development, without Blobs, on the in-memory ones.
+ */
 async function withCounters<T>(run: (store: CounterStore) => Promise<T>, onError: (error: unknown) => T): Promise<T> {
   try {
     return await run(await blobsStore());
@@ -109,38 +115,38 @@ async function withCounters<T>(run: (store: CounterStore) => Promise<T>, onError
 }
 
 /**
- * Applica i limiti a un nuovo ordine con bonifico / TWINT. In sviluppo, senza Netlify Blobs, conta
- * in memoria. In produzione, se Blobs non risponde, l'ordine passa comunque (meglio un ordine in più
- * che un acquisto bloccato) e l'errore finisce nei log.
+ * Applies the limits to a new bank transfer / TWINT order. In development, without Netlify Blobs,
+ * it counts in memory. In production, if Blobs does not respond, the order goes through anyway
+ * (better one order too many than a blocked purchase) and the error goes to the logs.
  */
 export function limitOrder(ipHash: string | null, now: Date): Promise<LimitResult> {
   return withCounters(
     (store) => checkAndCountOrder(store, ipHash, now),
     (error) => {
-      console.error('[gift card] Netlify Blobs non disponibile: limite degli ordini non applicato.', error);
+      console.error('[gift card] Netlify Blobs unavailable: order limit not applied.', error);
       return 'ok' as const;
     },
   );
 }
 
 /**
- * Vero se l'accesso è bloccato per troppe password sbagliate. Se Blobs non risponde l'accesso
- * resta bloccato: senza Blobs la pagina di gestione non potrebbe comunque leggere le gift card.
+ * True if login is blocked because of too many wrong passwords. If Blobs does not respond, login
+ * stays blocked: without Blobs the management page could not read the gift cards anyway.
  */
 export function loginBlocked(ipHash: string | null, now: Date): Promise<boolean> {
   return withCounters(
     (store) => isLoginBlocked(store, ipHash, now),
     (error) => {
-      console.error('[gift card] Netlify Blobs non disponibile: accesso di Marco sospeso.', error);
+      console.error('[gift card] Netlify Blobs unavailable: login for Marco suspended.', error);
       return true;
     },
   );
 }
 
-/** Registra una password sbagliata (errori di Blobs solo nei log). */
+/** Records a wrong password (Blobs errors only go to the logs). */
 export function recordFailedLogin(ipHash: string | null, now: Date): Promise<void> {
   return withCounters(
     (store) => countFailedLogin(store, ipHash, now),
-    (error) => console.error('[gift card] tentativo di accesso non contato.', error),
+    (error) => console.error('[gift card] login attempt not counted.', error),
   );
 }

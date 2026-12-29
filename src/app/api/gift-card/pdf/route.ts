@@ -5,8 +5,8 @@ import { loadGiftCardLogo } from '@/lib/gift-card-logo';
 import { getVoucher, normalizeVoucherCode, voucherStore } from '@/lib/gift-card-vouchers';
 
 /**
- * PDF di una gift card, per Marco (es. da inoltrare lui). Stesso controllo della pagina di
- * gestione: serve il cookie di Marco. Le gift card ancora da pagare non si scaricano.
+ * PDF of a gift card, for Marco (e.g. to forward it himself). Same check as the management page:
+ * Marco's cookie is required. Gift cards not yet paid cannot be downloaded.
  */
 export async function GET(request: NextRequest): Promise<Response> {
   const secret = orderSecret();

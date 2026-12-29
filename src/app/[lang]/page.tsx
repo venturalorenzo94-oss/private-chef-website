@@ -20,8 +20,8 @@ export async function generateMetadata({ params }: { params: HomeParams }): Prom
 }
 
 /**
- * Home a pannelli di vetro: hero con ritratto, servizi, le due metà verso Gift card e
- * Preventivo e la scheda verso la pagina «Chi sono».
+ * Home page made of glass panels: hero with portrait, services, the two halves leading to Gift card
+ * and Quote, and the card leading to the About page.
  */
 export default async function HomePage({ params }: { params: HomeParams }) {
   const { lang } = await params;

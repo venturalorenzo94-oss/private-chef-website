@@ -26,14 +26,14 @@ const minimal: QuoteInfo = {
 };
 
 describe('composeQuoteMessage', () => {
-  it('con i soli campi obbligatori produce un messaggio breve e completo', () => {
+  it('with only the required fields produces a short, complete message', () => {
     expect(composeQuoteMessage(minimal, itDict.quote.message, 'it')).toBe(
       'Ciao Marco! Sono Giulia Bianchi e vorrei un preventivo per un evento sabato 12 giugno 2027, per circa 80 persone.\n\n' +
         'Puoi ricontattarmi a giulia@esempio.it. Grazie e a presto!',
     );
   });
 
-  it('integra tutti i campi in frasi discorsive', () => {
+  it('works all fields into conversational sentences', () => {
     const message = composeQuoteMessage(
       {
         ...minimal,
@@ -63,7 +63,7 @@ describe('composeQuoteMessage', () => {
     );
   });
 
-  it('cita la formula scelta con il prezzo a persona', () => {
+  it('mentions the chosen menu option with the price per person', () => {
     const formula = { name: 'Menù 6 portate', price: '120', currency: '€ / CHF' };
     const message = composeQuoteMessage(
       { ...minimal, eventType: { indices: [0], other: '' }, formula, services: ['sommelier'] },
@@ -76,7 +76,7 @@ describe('composeQuoteMessage', () => {
     );
   });
 
-  it('scrive l’intervallo di date per gli eventi di più giorni', () => {
+  it('writes the date range for multi-day events', () => {
     const message = composeQuoteMessage(
       { ...minimal, eventType: { indices: [2], other: '' }, dateEnd: 'lunedì 14 giugno 2027' },
       itDict.quote.message,
@@ -91,20 +91,20 @@ describe('composeQuoteMessage', () => {
     expect(english).toContain('from Saturday 12 June 2027 to Monday 14 June 2027, for about 80 guests.');
   });
 
-  it('usa la frase della location quando non c’è un indirizzo', () => {
+  it('uses the venue phrase when there is no address', () => {
     const message = composeQuoteMessage({ ...minimal, venue: 1, guests: 1 }, en.quote.message, 'en');
     expect(message).toContain('for about 1 guest.');
     expect(message).toContain('I don’t have a venue yet');
   });
 
-  it('«Da definire insieme» da solo', () => {
+  it('"Da definire insieme" (to be decided together) on its own', () => {
     expect(composeQuoteMessage({ ...minimal, menu: [4] }, itDict.quote.message, 'it')).toContain(
       'Il menù mi piacerebbe definirlo insieme.',
     );
   });
 });
 
-describe('frasi allineate alle opzioni del modulo', () => {
+describe('phrases aligned with the form options', () => {
   it.each([
     ['it', itDict],
     ['en', en],
@@ -112,21 +112,21 @@ describe('frasi allineate alle opzioni del modulo', () => {
     const { message, event, location, menu, source } = dict.quote;
     expect(message.eventTypes).toHaveLength(event.types.length);
     expect(message.venueOptions).toHaveLength(location.options.length);
-    // Una frase per ogni opzione del menù (CMR-15: tolta «Da definire insieme», che non aveva frase).
+    // One phrase for each menu option (CMR-15: removed "Da definire insieme", which had no phrase).
     expect(message.menuOptions).toHaveLength(menu.options.length);
     expect(message.sources).toHaveLength(source.options.length);
   });
 });
 
 describe('lowerFirst', () => {
-  it('abbassa solo le parole con iniziale maiuscola', () => {
+  it('lowercases only words with an initial capital', () => {
     expect(lowerFirst('Personale per il servizio')).toBe('personale per il servizio');
     expect(lowerFirst('DJ')).toBe('DJ');
   });
 });
 
 describe('whatsappUrl', () => {
-  it('tiene solo le cifre del numero e codifica il testo', () => {
+  it('keeps only the digits of the number and encodes the text', () => {
     expect(whatsappUrl('+39 000 000 0000')).toBe('https://wa.me/390000000000');
     expect(whatsappUrl('+39 000 000 0000', 'Ciao & *grazie*\n')).toBe(
       'https://wa.me/390000000000?text=Ciao%20%26%20*grazie*%0A',

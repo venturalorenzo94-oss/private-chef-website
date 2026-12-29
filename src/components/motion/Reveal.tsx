@@ -10,25 +10,25 @@ import {
 } from 'react';
 
 /**
- * - `rise`: fade-in + slide-up di 32px (0.9s, cubic-bezier(.22,1,.36,1));
- * - `rule`: linea che si allarga da scaleX(0);
- * - `pop`: scala 0.7 → 1 con overshoot.
+ * - `rise`: fade-in + 32px slide-up (0.9s, cubic-bezier(.22,1,.36,1));
+ * - `rule`: line that widens from scaleX(0);
+ * - `pop`: scale 0.7 → 1 with overshoot.
  */
 export type RevealVariant = 'rise' | 'rule' | 'pop';
 
 export interface RevealProps extends HTMLAttributes<HTMLElement> {
-  /** Elemento da generare (default `div`). */
+  /** Element to render (default `div`). */
   as?: 'div' | 'li' | 'span' | 'b' | 'header' | 'section' | 'p';
   variant?: RevealVariant;
-  /** Ritardo in secondi, per gli ingressi a cascata. */
+  /** Delay in seconds, for cascading entrances. */
   delay?: number;
   children?: ReactNode;
 }
 
 /**
- * Anima l'elemento la prima volta che entra nel viewport, poi smette di osservarlo.
- * Lo stato iniziale nascosto è applicato in `globals.css` solo con JavaScript attivo e senza
- * `prefers-reduced-motion`, quindi il contenuto resta sempre visibile negli altri casi.
+ * Animates the element the first time it enters the viewport, then stops observing it. The initial
+ * hidden state is applied in `globals.css` only with JavaScript on and without
+ * `prefers-reduced-motion`, so in all other cases the content is always visible.
  */
 export function Reveal({
   as = 'div',
@@ -40,7 +40,7 @@ export function Reveal({
 }: Readonly<RevealProps>) {
   const ref = useRef<HTMLElement>(null);
 
-  // `data-shown` è scritto direttamente sul nodo (React non lo gestisce): nessun re-render.
+  // `data-shown` is written directly on the node (React does not manage it): no re-render.
   useEffect(() => {
     const element = ref.current;
     if (!element) return;

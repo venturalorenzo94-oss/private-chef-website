@@ -1,4 +1,5 @@
-# Controlli a ogni pull request e a ogni push su main: lint, tipi, test e build.
+# Checks on every pull request and every push to main: lint, types, tests with coverage, build,
+# end-to-end tests with accessibility, and Lighthouse.
 name: CI
 
 on:
@@ -16,7 +17,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,8 +27,31 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
-      # Senza chiavi: la build non contatta Stripe, Resend né Netlify Blobs.
+      # Unit and property-based tests, with coverage: fails if it drops below the thresholds.
+      - run: npm run test:coverage
+      - name: Coverage summary
+        if: always() && hashFiles('coverage/coverage-summary.json') != ''
+        run: |
+          node -e "const t=require('./coverage/coverage-summary.json').total;const r=k=>'| '+k+' | '+t[k].pct+'% |';console.log(['### Test coverage','','| Metric | Coverage |','| --- | --- |',...['lines','statements','functions','branches'].map(r)].join('\n'))" >> "$GITHUB_STEP_SUMMARY"
+      # Without keys: the build does not contact Stripe, Resend or Netlify Blobs.
       - run: npm run build
         env:
           SITE_URL: https://www.example.com
+      # End-to-end tests: Chromium opens the freshly built site (`next start`, launched by Playwright).
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      # On failure: HTML report with screenshots and traces, downloadable from the run page.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+      # Lighthouse on the main pages: accessibility, best practices and SEO must stay high.
+      - run: npx --yes @lhci/cli@0.18.0 autorun
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-report
+          path: .lighthouseci/reports/
+          retention-days: 7

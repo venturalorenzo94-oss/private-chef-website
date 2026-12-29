@@ -1,10 +1,10 @@
-# Documentazione
+# Documentation
 
-Per una panoramica di tecnologie, architettura e comandi parti dal [README del progetto](../README.md).
+For an overview of technologies, architecture and commands, start from the [project README](../README.md).
 
-| Sezione | Contenuto |
+| Section | Content |
 | --- | --- |
-| [Flussi](flussi/README.md) | Diagrammi di sequenza di ogni percorso: navigazione e lingua, preventivo su WhatsApp, gift card con carta, gift card con bonifico / TWINT, pagina di gestione di Marco |
-| [Test](test/README.md) | Come eseguire i test e, per ogni file di test, cosa verifica e perché |
-| [Gift card](gift-cards.md) | Acquisto con carta o bonifico / TWINT, elenco delle gift card, pagina di gestione, prezzi e variabili d'ambiente |
-| [Deploy e controlli](deploy.md) | Netlify, webhook di Stripe, avvio in locale, intestazioni di sicurezza, CI e test smoke |
+| [Flows](flows/README.md) | Sequence diagrams of every path: navigation and language, quote on WhatsApp, gift card by card, gift card by bank transfer / TWINT, Marco's management page |
+| [Tests](../tests/README.md) | How to run the tests and, next to each test file, inputs, expected outputs and what is not covered |
+| [Gift cards](gift-cards.md) | Purchase by card or bank transfer / TWINT, gift card list, management page, prices and environment variables |
+| [Deploy and checks](deploy.md) | Netlify, Stripe webhook, running locally, security headers, CI and smoke tests |

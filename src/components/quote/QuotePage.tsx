@@ -11,7 +11,7 @@ export interface QuotePageProps {
   dict: Dictionary;
 }
 
-/** Pagina Preventivo: intestazione e modulo in 8 sezioni (dal modulo PDF). */
+/** Quote page: header and form in 8 sections (from the PDF form). */
 export function QuotePage({ lang, dict }: Readonly<QuotePageProps>) {
   const content = dict.quote;
   const serviceNames = Object.fromEntries(
@@ -24,7 +24,8 @@ export function QuotePage({ lang, dict }: Readonly<QuotePageProps>) {
         <Link className="back" href={pagePath(lang, 'home')}>
           {dict.backHome}
         </Link>
-        {/* Ingresso solo CSS: il titolo è visibile all'apertura e non attende il JavaScript. */}
+        {/* CSS-only entrance: the title is visible when the page opens and does not wait for
+            JavaScript. */}
         <div className={`${styles.head} enter`}>
           <span className="eyebrow">{content.eyebrow}</span>
           <h1 className={styles.title}>{content.title}</h1>

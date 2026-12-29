@@ -1,6 +1,6 @@
 /*
- * Desktop: intestazione e modulo a sinistra, anteprima a destra che resta visibile mentre si
- * scorre (sotto l'intestazione compatta, 68px). Mobile: intestazione, anteprima, modulo.
+ * Desktop: header and form on the left, preview on the right, visible while scrolling (below the
+ * compact header, 68px). Mobile: header, preview, form.
  */
 .layout {
   display: grid;
@@ -60,7 +60,7 @@
   margin-bottom: 14px;
 }
 
-/* Campi di testo dei dati di acquisto. */
+/* Text fields of the purchase details. */
 .fields {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -111,12 +111,12 @@
   }
 }
 
-/* Scelta obbligatoria non fatta (menù): bordo rosso come i campi non validi. */
+/* Required choice not made (menu): red border like invalid fields. */
 .requiredChips[aria-invalid='true'] :global(.chip) span {
   border-color: var(--error);
 }
 
-/* Pacchetti: tre schede a scelta singola con nome, descrizione e prezzo a persona. */
+/* Packages: three single-choice cards with name, description and price per person. */
 .packages {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -205,7 +205,7 @@
   color: var(--gold);
 }
 
-/* Totale calcolato sotto le persone. */
+/* Calculated total below the number of people. */
 .total {
   margin-block: 4px 8px;
   display: flex;
@@ -243,13 +243,13 @@
   }
 }
 
-/* Città non scelta tra i suggerimenti. */
+/* City not chosen from the suggestions. */
 .error {
   font-size: 0.8rem;
   color: var(--error);
 }
 
-/* Esito degli ordini con bonifico / TWINT o WhatsApp. */
+/* Result of bank transfer / TWINT or WhatsApp orders. */
 .done {
   display: flex;
   flex-direction: column;
@@ -290,7 +290,7 @@
   user-select: all;
 }
 
-/* Campo trappola anti-bot: presente nel modulo ma fuori dallo schermo. */
+/* Anti-bot trap field: present in the form but off screen. */
 .trap {
   position: absolute;
   left: -10000px;
@@ -299,7 +299,7 @@
   overflow: hidden;
 }
 
-/* Riepilogo della gift card prima del pagamento: solo quando l'anteprima non è accanto al modulo. */
+/* Gift card summary before payment: only when the preview is not next to the form. */
 .review {
   display: none;
 }
@@ -310,7 +310,7 @@
   }
 }
 
-/* Carta non ancora attiva: visibile ma spenta, con la nota «presto disponibile». */
+/* Card not active yet: visible but dimmed, with the "coming soon" note. */
 .soon {
   cursor: not-allowed;
 }
@@ -331,7 +331,7 @@
   color: var(--gold-text);
 }
 
-/* Conferma dopo un pagamento riuscito, al posto del modulo. */
+/* Confirmation after a successful payment, in place of the form. */
 .paid {
   grid-area: form;
   display: flex;

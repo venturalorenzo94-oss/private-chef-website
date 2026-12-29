@@ -10,33 +10,33 @@ import type { Locale } from './i18n/config';
 import type { Dictionary } from './i18n/dictionaries/it';
 
 /**
- * Testi della gift card, condivisi tra il PDF (server) e l'anteprima nella pagina (browser):
- * così le parole sono sempre le stesse e cambia solo il disegno. Nessuna dipendenza da
- * `pdf-lib` o dai dizionari a runtime: il modulo entra anche nel bundle del browser.
+ * Gift card texts, shared between the PDF (server) and the preview on the page (browser): the words
+ * are always the same and only the drawing changes. No runtime dependency on `pdf-lib` or the
+ * dictionaries: the module is also part of the browser bundle.
  */
 
-/** Sostituisce i segnaposto `{nome}` di un testo del dizionario. */
+/** Replaces the `{name}` placeholders of a dictionary text. */
 export const fill = (template: string, values: Record<string, string>) =>
   template.replaceAll(/\{(\w+)\}/g, (_, key: string) => values[key] ?? '');
 
-/** Data di scadenza per esteso, es. «19 novembre 2027». */
+/** Expiry date written out in full, e.g. "19 novembre 2027". */
 export const formatVoucherDate = (date: Date, lang: Locale) =>
   new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
 
 export interface VoucherTexts {
   voucher: Dictionary['giftCard']['voucher'];
-  /** Nomi dei pacchetti, stampati nei dettagli. */
+  /** Package names, printed in the details. */
   packages: GiftCardPackageLabels;
-  /** Contatti di Marco stampati nelle istruzioni. */
+  /** Marco's contact details printed in the instructions. */
   phone: string;
   email: string;
 }
 
-/** Dati dell'ordine stampati sulla gift card. */
+/** Order data printed on the gift card. */
 export type VoucherOrder = Pick<GiftCardOrder, 'people' | 'recipientName' | 'buyerName' | 'message' | 'lang'> &
   OrderDetailsInput;
 
-/** Contenuto della gift card per un ordine, già tradotto e compilato. */
+/** Gift card content for an order, already translated and filled in. */
 export function voucherContent(order: VoucherOrder, code: string, expires: Date, texts: VoucherTexts): VoucherContent {
   const { voucher } = texts;
   return {
@@ -59,12 +59,12 @@ export function voucherContent(order: VoucherOrder, code: string, expires: Date,
   };
 }
 
-/** Caratteri aggiunti da Windows-1252 rispetto a Latin-1 (codifica dei font standard del PDF). */
+/** Characters added by Windows-1252 compared to Latin-1 (encoding of the standard PDF fonts). */
 const WIN_ANSI_EXTRA = new Set('€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ');
 
 /**
- * Come il PDF: toglie i caratteri che i font standard non stampano (emoji, alfabeti non
- * latini) e compatta gli spazi, così l'anteprima mostra quello che comparirà davvero.
+ * Like the PDF: removes the characters that standard fonts cannot print (emoji, non-Latin
+ * alphabets) and collapses spaces, so the preview shows what will really appear.
  */
 export function printableText(text: string): string {
   let result = '';

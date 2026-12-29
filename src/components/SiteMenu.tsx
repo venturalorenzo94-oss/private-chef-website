@@ -11,13 +11,13 @@ export interface SiteMenuItem {
 
 export interface SiteMenuProps {
   items: SiteMenuItem[];
-  /** Testo del pulsante. */
+  /** Button text. */
   label: string;
-  /** `aria-label` del `<nav>`. */
+  /** `aria-label` of the `<nav>`. */
   navLabel: string;
 }
 
-/** Menu a tendina: si chiude con un clic fuori, con Esc o scegliendo una voce. */
+/** Drop-down menu: closes with a click outside, with Esc or by choosing an item. */
 export function SiteMenu({ items, label, navLabel }: SiteMenuProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);

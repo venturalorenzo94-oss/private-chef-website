@@ -33,7 +33,7 @@ function session(overrides: Partial<GiftCardOrder> = {}): PaidSession {
   };
 }
 
-/** Finto Stripe/Resend: elenco delle gift card in memoria, e-mail raccolte in un array. */
+/** Fake Stripe/Resend: in-memory gift card list, emails collected in an array. */
 function fakeDeps(failOn?: (email: OutgoingEmail) => boolean) {
   const store = memoryJsonStore();
   const tagged: Record<string, string> = {};
@@ -42,19 +42,19 @@ function fakeDeps(failOn?: (email: OutgoingEmail) => boolean) {
     store,
     tagPayment: async (id, code) => void (tagged[id] = code),
     sendEmail: vi.fn(async (email: OutgoingEmail) => {
-      if (failOn?.(email)) throw new Error('invio fallito');
+      if (failOn?.(email)) throw new Error('send failed');
       sent.push(email);
     }),
     loadLogo: async () => undefined,
     now: () => new Date('2026-11-19T10:00:00Z'),
   };
-  /** Codice della (unica) gift card registrata. */
+  /** Code of the (only) recorded gift card. */
   const code = async () => (await listVouchers(store))[0]?.code;
   return { deps, store, tagged, sent, code };
 }
 
 describe('fulfillGiftCard', () => {
-  it('invia la gift card a chi compra e la notifica a Marco', async () => {
+  it('sends the gift card to the buyer and the notification to Marco', async () => {
     const { deps, store, tagged, sent, code } = fakeDeps();
     expect(await fulfillGiftCard(session(), deps)).toBe('sent');
 
@@ -64,7 +64,7 @@ describe('fulfillGiftCard', () => {
     expect(record).toMatchObject({ status: 'paid', source: 'stripe', paymentRef: 'cs_test_123' });
     expect(record?.expires).toBe('2027-11-19T10:00:00.000Z');
     expect(record?.emails.buyer).toBe('2026-11-19T10:00:00.000Z');
-    // Codice copiato anche su Stripe, per cercarlo dalla dashboard.
+    // Code also copied to Stripe, to search for it from the dashboard.
     expect(tagged.pi_test_123).toBe(voucher);
 
     expect(sent.map((e) => e.to)).toEqual(['luca@esempio.it', 'chef@example.com']);
@@ -77,7 +77,7 @@ describe('fulfillGiftCard', () => {
     expect(sent[1].text).toContain('Luogo: Casa a Como');
   });
 
-  it('consegna al destinatario: tre e-mail, importo nella valuta della sessione', async () => {
+  it('delivery to the recipient: three emails, amount in the session currency', async () => {
     const { deps, sent } = fakeDeps();
     await fulfillGiftCard(
       session({ deliverTo: 'recipient', recipientEmail: 'giulia@esempio.it', lang: 'en', currency: 'chf', amount: 30000 }),
@@ -92,24 +92,24 @@ describe('fulfillGiftCard', () => {
     expect(sent[2].text).toContain('CHF\u00a0300');
   });
 
-  it('è idempotente: un evento ripetuto non reinvia nulla', async () => {
+  it('is idempotent: a repeated event resends nothing', async () => {
     const { deps, sent } = fakeDeps();
     await fulfillGiftCard(session(), deps);
     expect(await fulfillGiftCard(session(), deps)).toBe('already-sent');
     expect(sent).toHaveLength(2);
   });
 
-  it('due eventi contemporanei: una sola gift card, ogni e-mail una volta', async () => {
+  it('two simultaneous events: a single gift card, each email once', async () => {
     const { deps, store, sent } = fakeDeps();
     await Promise.all([fulfillGiftCard(session(), deps), fulfillGiftCard(session(), deps)]);
     expect(await listVouchers(store)).toHaveLength(1);
     expect(sent.map((e) => e.to).sort()).toEqual(['chef@example.com', 'luca@esempio.it']);
   });
 
-  it('dopo un errore riprova solo le e-mail mancanti, con lo stesso codice', async () => {
+  it('after an error, retries only the missing emails, with the same code', async () => {
     let fail = true;
     const { deps, sent, code } = fakeDeps((email) => fail && email.to === 'chef@example.com');
-    await expect(fulfillGiftCard(session(), deps)).rejects.toThrow('invio fallito');
+    await expect(fulfillGiftCard(session(), deps)).rejects.toThrow('send failed');
     const first = await code();
 
     fail = false;
@@ -118,17 +118,17 @@ describe('fulfillGiftCard', () => {
     expect(await code()).toBe(first);
   });
 
-  it('la consegna prosegue anche se il codice non si copia su Stripe', async () => {
+  it('delivery continues even if the code cannot be copied to Stripe', async () => {
     const { deps, sent } = fakeDeps();
     deps.tagPayment = async () => {
-      throw new Error('Stripe non raggiungibile');
+      throw new Error('Stripe unreachable');
     };
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     expect(await fulfillGiftCard(session(), deps)).toBe('sent');
     expect(sent).toHaveLength(2);
   });
 
-  it('ignora pagamenti non completati e sessioni che non sono gift card', async () => {
+  it('ignores incomplete payments and sessions that are not gift cards', async () => {
     const { deps, sent } = fakeDeps();
     expect(await fulfillGiftCard({ ...session(), paymentStatus: 'unpaid' }, deps)).toBe('not-paid');
     expect(await fulfillGiftCard({ ...session(), metadata: {} }, deps)).toBe('not-a-gift-card');
@@ -137,7 +137,7 @@ describe('fulfillGiftCard', () => {
 });
 
 describe('createVoucherPdf', () => {
-  it('genera un PDF anche con caratteri non stampabili (emoji, cirillico)', async () => {
+  it('generates a PDF even with unprintable characters (emoji, Cyrillic)', async () => {
     const pdf = await createVoucherPdf({
       heading: 'Gift card',
       subtitle: 'Marco Rossi · Chef privato',
@@ -158,17 +158,17 @@ describe('createVoucherPdf', () => {
 });
 
 describe('buildVoucherPdf', () => {
-  it('con un pacchetto: prima la grafica del pacchetto, poi la pagina con i dettagli', async () => {
+  it('with a package: first the package artwork, then the page with the details', async () => {
     const { PDFDocument } = await import('pdf-lib');
     const { buildVoucherPdf } = await import('@/lib/gift-card-fulfillment');
     const withArt = await PDFDocument.load(await buildVoucherPdf(order, 'MR-ABCD-EFGH', new Date('2027-11-19'), undefined));
     expect(withArt.getPageCount()).toBe(2);
-    // Prima pagina con le proporzioni della grafica (945×623), larga come un A5.
+    // First page with the proportions of the artwork (945×623), as wide as an A5.
     const { width, height } = withArt.getPage(0).getSize();
     expect(width).toBe(595);
     expect(height).toBeCloseTo((595 * 623) / 945, 1);
 
-    // Ordini precedenti ai pacchetti: solo la pagina disegnata.
+    // Orders placed before packages existed: only the drawn page.
     const legacy = await PDFDocument.load(
       await buildVoucherPdf({ ...order, package: null }, 'MR-ABCD-EFGH', new Date('2027-11-19'), undefined),
     );

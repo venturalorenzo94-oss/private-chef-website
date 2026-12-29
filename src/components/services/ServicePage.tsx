@@ -17,7 +17,7 @@ export interface ServicePageProps {
   dict: Dictionary;
 }
 
-/** Listino dei menù con prezzo a persona (pagina Cena privata). */
+/** Menu list with price per person (Private dinner page). */
 function Menus({ content }: Readonly<{ content: Dictionary['servicePage']['menus'] }>) {
   return (
     <section className={styles.menus} aria-labelledby="menus-title">
@@ -36,7 +36,7 @@ function Menus({ content }: Readonly<{ content: Dictionary['servicePage']['menus
               <p>{menu.text}</p>
             </div>
             <p className={styles.price}>
-              {/* Stessa cifra nelle due valute: «95 € / CHF»; altrimenti «95 € · 90 CHF». */}
+              {/* Same figure in both currencies: "95 € / CHF"; otherwise "95 € · 90 CHF". */}
               {menu.price === menu.priceChf ? (
                 <>
                   <span className={styles.amount}>{menu.price}</span>
@@ -64,11 +64,11 @@ function Menus({ content }: Readonly<{ content: Dictionary['servicePage']['menus
   );
 }
 
-/** Pagina di un servizio: intestazione con foto, eventuale listino e invito al preventivo. */
+/** Service page: header with photo, optional price list and invitation to request a quote. */
 export function ServicePage({ lang, page, dict }: Readonly<ServicePageProps>) {
   const common = dict.servicePage;
   const content = common.pages[page];
-  // Pagine con il solo pulsante del preventivo: vacanza ed eventi aziendali.
+  // Pages with only the quote button: holiday and corporate events.
   const ctaText = page !== 'holidayChef' && page !== 'corporateEvents';
 
   return (
@@ -78,7 +78,8 @@ export function ServicePage({ lang, page, dict }: Readonly<ServicePageProps>) {
           {dict.backHome}
         </Link>
         <div className={styles.grid}>
-          {/* Ingresso solo CSS: contenuto visibile all'apertura, non attende il JavaScript. */}
+          {/* CSS-only entrance: content visible when the page opens, without waiting for
+              JavaScript. */}
           <div className="enter">
             <span className="eyebrow">{common.eyebrow}</span>
             <h1 className={styles.title}>{content.title}</h1>
@@ -109,7 +110,7 @@ export function ServicePage({ lang, page, dict }: Readonly<ServicePageProps>) {
           </>
         )}
 
-        {/* Chef vacanze ed eventi aziendali: solo il pulsante, senza titolo né testo. */}
+        {/* Holiday chef and corporate events: only the button, without title or text. */}
         <Reveal className={ctaText ? styles.cta : `${styles.cta} ${styles.ctaButtonOnly}`}>
           {ctaText && (
             <>

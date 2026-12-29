@@ -43,7 +43,7 @@
   text-decoration: none;
 }
 
-/* Foto in verticale (le originali sono 9:16): cornice 3/4, più grande e meno tagliata. */
+/* Portrait photo (the originals are 9:16): 3/4 frame, larger and less cropped. */
 .photo {
   width: 220px;
   height: auto;

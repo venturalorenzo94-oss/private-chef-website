@@ -43,42 +43,42 @@ const details: PaymentDetails = { iban: 'CH93 0076 2011 6238 5295 7', holder: 'M
 
 afterEach(() => vi.unstubAllEnvs());
 
-describe('segreto e link della pagina di gestione', () => {
-  it('richiede un segreto di almeno 32 caratteri', () => {
+describe('management page secret and links', () => {
+  it('requires a secret of at least 32 characters', () => {
     vi.stubEnv('GIFT_CARD_SECRET', 'corto');
     expect(orderSecret()).toBeNull();
     vi.stubEnv('GIFT_CARD_SECRET', SECRET);
     expect(orderSecret()).toBe(SECRET);
   });
 
-  it('i link portano solo il codice, senza dati personali', () => {
+  it('links carry only the code, without personal data', () => {
     expect(adminPagePath('MR-ABCD-EFGH')).toBe('/it/gestione-gift-card?codice=MR-ABCD-EFGH');
     expect(adminPagePath()).toBe('/it/gestione-gift-card');
     expect(pdfPath('MR-ABCD-EFGH')).toBe('/api/gift-card/pdf?codice=MR-ABCD-EFGH');
   });
 });
 
-describe('accesso di Marco', () => {
-  it('controlla password e cookie', () => {
+describe('access for Marco', () => {
+  it('checks password and cookie', () => {
     vi.stubEnv('GIFT_CARD_ADMIN_PASSWORD', 'segreta');
     expect(isAdminPassword('segreta')).toBe(true);
     expect(isAdminPassword('sbagliata')).toBe(false);
     expect(isAdminCookie(adminCookieValue('segreta', SECRET), SECRET)).toBe(true);
-    // Cookie di una password precedente o di un altro segreto: non più valido.
+    // Cookie of a previous password or another secret: no longer valid.
     expect(isAdminCookie(adminCookieValue('vecchia', SECRET), SECRET)).toBe(false);
     expect(isAdminCookie(adminCookieValue('segreta', 'y'.repeat(40)), SECRET)).toBe(false);
     expect(isAdminCookie(undefined, SECRET)).toBe(false);
   });
 
-  it('senza password configurata nessuno entra', () => {
+  it('without a configured password nobody gets in', () => {
     vi.stubEnv('GIFT_CARD_ADMIN_PASSWORD', '');
     expect(isAdminPassword('')).toBe(false);
     expect(isAdminCookie(adminCookieValue('', SECRET), SECRET)).toBe(false);
   });
 });
 
-describe('testi degli ordini manuali', () => {
-  it('e-mail con i dati per il bonifico e la causale', () => {
+describe('manual order texts', () => {
+  it('email with the bank transfer details and payment reference', () => {
     const email = transferEmail(data, details);
     expect(email.to).toBe('luca@esempio.it');
     expect(email.subject).toContain('MR-ABCD-EFGH');
@@ -88,13 +88,13 @@ describe('testi degli ordini manuali', () => {
     expect(email.text).toContain('TWINT: +41 79 000 00 00');
   });
 
-  it('senza coordinate configurate dice che Marco invierà i dati', () => {
+  it('without configured payment details, says that Marco will send them', () => {
     const email = transferEmail(data, { iban: null, holder: null, twint: null });
     expect(email.text).toContain('Marco ti scriverà a breve');
     expect(paymentLines(data, { iban: null, holder: 'X', twint: null })).toHaveLength(2);
   });
 
-  it('notifica a Marco con il riepilogo e il link alla pagina di gestione', () => {
+  it('notification to Marco with the summary and the link to the management page', () => {
     const url = 'https://esempio.it/it/gestione-gift-card?codice=MR-ABCD-EFGH';
     const chef = chefOrderEmail(data, url);
     expect(chef.subject).toContain('MR-ABCD-EFGH');

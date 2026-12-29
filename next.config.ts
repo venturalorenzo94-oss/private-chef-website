@@ -1,18 +1,18 @@
 import type { NextConfig } from 'next';
 import { resolveBaseUrl } from '@/lib/site-url';
 
-// Valida l'URL_Base al caricamento della configurazione: un `SITE_URL`
-// non valido fa fallire `next build` con il messaggio dell'errore.
+// Validates the base URL when the configuration loads: an invalid `SITE_URL` makes `next build`
+// fail with the error message.
 resolveBaseUrl(process.env.SITE_URL);
 
 const isDev = process.env.NODE_ENV === 'development';
 
 /**
- * Content Security Policy senza nonce, così le pagine restano statiche (con i nonce ogni pagina
- * verrebbe generata a ogni richiesta). Script e stili inline restano permessi perché Next.js li usa
- * per l'idratazione; tutto il resto è limitato al sito, più:
- * - Photon (komoot), per i suggerimenti degli indirizzi;
- * - Stripe Checkout come destinazione dei moduli (pagamento senza JavaScript).
+ * Content Security Policy without nonces, so pages stay static (with nonces every page would be
+ * generated on each request). Inline scripts and styles stay allowed because Next.js uses them for
+ * hydration; everything else is limited to the site, plus:
+ * - Photon (komoot), for address suggestions;
+ * - Stripe Checkout as a form target (payment without JavaScript).
  */
 const csp = [
   "default-src 'self'",
@@ -30,24 +30,24 @@ const csp = [
 
 const securityHeaders = [
   { key: 'Content-Security-Policy', value: csp },
-  // Ai siti esterni arriva solo il dominio, mai il percorso con i parametri.
+  // External sites only receive the domain, never the path with its parameters.
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
-  // Solo HTTPS per un anno (senza sottodomini: potrebbero non essere tutti in HTTPS).
+  // HTTPS only for one year (without subdomains: they might not all be on HTTPS).
   { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
 ];
 
-/** Pagine e download riservati a Marco: mai in cache né nei motori di ricerca. */
+/** Pages and downloads reserved for Marco: never cached nor indexed by search engines. */
 const privateHeaders = [
   { key: 'Cache-Control', value: 'private, no-store' },
   { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
 ];
 
 const nextConfig: NextConfig = {
-  // Logo e grafiche dei pacchetti del PDF della gift card vengono letti da disco: nel webhook di
-  // Stripe, nel download del PDF e nella pagina di gestione delle gift card.
+  // The logo and package artwork of the gift card PDF are read from disk: in the Stripe webhook, in
+  // the PDF download and on the gift card management page.
   outputFileTracingIncludes: {
     '/api/stripe/webhook': ['./public/apple-icon.png', './assets/images/giftcard-*.jpg'],
     '/api/gift-card/pdf': ['./public/apple-icon.png', './assets/images/giftcard-*.jpg'],
@@ -61,8 +61,8 @@ const nextConfig: NextConfig = {
     ];
   },
   experimental: {
-    // Necessario perché il root layout è il segmento dinamico `[lang]`:
-    // `src/app/global-not-found.tsx` gestisce gli URL non corrispondenti.
+    // Needed because the root layout is the dynamic `[lang]` segment:
+    // `src/app/global-not-found.tsx` handles URLs that match no route.
     globalNotFound: true,
   },
 };

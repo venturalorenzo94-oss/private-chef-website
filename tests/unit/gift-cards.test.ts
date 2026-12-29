@@ -19,11 +19,11 @@ const fields = {
   package: 'signature',
   people: '4',
   venue: 'Casa a Como',
-  // Coordinate di Como (~5 km dalla sede di Chiasso).
+  // Coordinates of Como (~5 km from the Chiasso base).
   'venue-lat': '45.8081',
   'venue-lng': '9.0852',
   currency: 'eur',
-  // Ignorato: l'importo è calcolato dal pacchetto e dalle persone.
+  // Ignored: the amount is calculated from the package and the people.
   amount: '1',
   buyerName: '  Luca   Verdi ',
   buyerEmail: 'luca@esempio.it',
@@ -34,7 +34,7 @@ const fields = {
 };
 
 describe('parseGiftCardOrder', () => {
-  it('normalizza un ordine valido', () => {
+  it('normalizes a valid order', () => {
     const result = parseGiftCardOrder(fields, 'it');
     expect(result).toEqual({
       ok: true,
@@ -55,7 +55,7 @@ describe('parseGiftCardOrder', () => {
     });
   });
 
-  it('calcola l’importo: prezzo a persona del pacchetto × persone, anche in CHF', () => {
+  it('calculates the amount: package price per person × people, in CHF too', () => {
     const result = parseGiftCardOrder({ ...fields, package: 'prestige', people: '8', currency: 'chf' }, 'it');
     expect(result.ok).toBe(true);
     if (result.ok) {
@@ -66,16 +66,16 @@ describe('parseGiftCardOrder', () => {
     expect(giftCardAmount('essential', 2, 'eur')).toBe(19000);
   });
 
-  it('richiede un pacchetto valido e rifiuta importi oltre il massimo', () => {
+  it('requires a valid package and rejects amounts above the maximum', () => {
     expect(parseGiftCardOrder({ ...fields, package: 'gold' }, 'it')).toEqual({ ok: false, invalid: ['package'] });
-    // 44 × 230 = 10 120: oltre i 10 000 accettati, si segnala il numero di persone.
+    // 44 × 230 = 10,120: beyond the accepted 10,000, the number of people is flagged.
     expect(parseGiftCardOrder({ ...fields, package: 'prestige', people: '44' }, 'it')).toEqual({
       ok: false,
       invalid: ['people'],
     });
   });
 
-  it('rifiuta campi mancanti o fuori dai limiti', () => {
+  it('rejects missing or out-of-range fields', () => {
     expect(
       parseGiftCardOrder(
         {
@@ -94,22 +94,22 @@ describe('parseGiftCardOrder', () => {
     });
   });
 
-  it('accetta solo città scelte tra i suggerimenti ed entro 100 km dalla sede', () => {
-    // Milano, ~43 km: servita (con supplemento di trasferta).
+  it('accepts only cities chosen from the suggestions and within 100 km of the base', () => {
+    // Milan, ~43 km: served (with a travel surcharge).
     expect(parseGiftCardOrder({ ...fields, 'venue-lat': '45.4642', 'venue-lng': '9.19' }, 'it').ok).toBe(true);
-    // Roma, ~480 km: non servita.
+    // Rome, ~518 km: not served.
     expect(parseGiftCardOrder({ ...fields, 'venue-lat': '41.9028', 'venue-lng': '12.4964' }, 'it')).toEqual({
       ok: false,
       invalid: ['venue'],
     });
-    // Testo senza coordinate (nessuna città scelta dall'elenco).
+    // Text without coordinates (no city chosen from the list).
     expect(parseGiftCardOrder({ ...fields, 'venue-lat': '', 'venue-lng': '' }, 'it')).toEqual({
       ok: false,
       invalid: ['venue'],
     });
   });
 
-  it('richiede l’e-mail del destinatario solo se la gift card va a lui', () => {
+  it('requires the recipient email only if the gift card goes to them', () => {
     expect(parseGiftCardOrder({ ...fields, deliverTo: 'recipient' }, 'it')).toEqual({
       ok: false,
       invalid: ['recipientEmail'],
@@ -118,68 +118,68 @@ describe('parseGiftCardOrder', () => {
     expect(ok.ok && ok.order.recipientEmail).toBe('');
   });
 
-  it('limita la lunghezza del messaggio', () => {
+  it('limits the message length', () => {
     const long = parseGiftCardOrder({ ...fields, message: 'x'.repeat(MESSAGE_MAX_LENGTH + 1) }, 'it');
     expect(long).toEqual({ ok: false, invalid: ['message'] });
   });
 });
 
-describe('metadati Stripe', () => {
-  it('ordine → metadati → ordine', () => {
+describe('Stripe metadata', () => {
+  it('order → metadata → order', () => {
     const result = parseGiftCardOrder(
       { ...fields, deliverTo: 'recipient', recipientEmail: 'g@esempio.it' },
       'en',
     );
-    if (!result.ok) throw new Error('ordine non valido');
+    if (!result.ok) throw new Error('invalid order');
     const metadata = orderToMetadata(result.order);
     expect(Object.values(metadata).every((v) => v.length <= 500)).toBe(true);
     expect(orderFromMetadata(metadata)).toEqual(result.order);
   });
 
-  it('ignora sessioni che non sono gift card (persone o importo assenti)', () => {
+  it('ignores sessions that are not gift cards (people or amount missing)', () => {
     expect(orderFromMetadata({})).toBeNull();
     expect(orderFromMetadata(null)).toBeNull();
     expect(orderFromMetadata({ people: '2', venue: 'y', currency: 'chf', amount: '10' })).toBeNull();
   });
 
-  it('emette comunque le gift card pagate prima che esistessero i pacchetti', () => {
+  it('still issues gift cards paid before packages existed', () => {
     const result = parseGiftCardOrder(fields, 'it');
-    if (!result.ok) throw new Error('ordine non valido');
+    if (!result.ok) throw new Error('invalid order');
     const legacy: Record<string, string> = { ...orderToMetadata(result.order) };
     delete legacy.package;
     expect(orderFromMetadata(legacy)).toEqual({ ...result.order, package: null });
   });
 });
 
-describe('codici e scadenza', () => {
-  it('genera codici nel formato MR-XXXX-XXXX senza caratteri ambigui', () => {
+describe('codes and expiry', () => {
+  it('generates codes in the MR-XXXX-XXXX format without ambiguous characters', () => {
     for (let i = 0; i < 200; i++) expect(generateVoucherCode()).toMatch(/^MR-[A-HJKMNP-Z2-9]{4}-[A-HJKMNP-Z2-9]{4}$/);
   });
 
-  it('scade dopo 12 mesi', () => {
+  it('expires after 12 months', () => {
     expect(voucherExpiry(new Date('2026-11-19T10:00:00Z')).toISOString()).toBe('2027-11-19T10:00:00.000Z');
   });
 });
 
-describe('prezzi', () => {
-  it('formatta i prezzi nella lingua e nella valuta dell’ordine', () => {
-    // Spazio non separabile (U+00A0) tra cifra e valuta, scritto esplicito: gli editor lo perdono.
+describe('prices', () => {
+  it('formats prices in the language and currency of the order', () => {
+    // Non-breaking space (U+00A0) between figure and currency, written explicitly: editors lose it.
     expect(formatPrice(17000, 'eur', 'it')).toBe('170\u00a0€');
     expect(formatPrice(17000, 'eur', 'en')).toBe('€170');
-    // L'ordine \u00abCHF 170\u00bb / \u00ab170 CHF\u00bb dipende dalla versione dei dati ICU di Node.
+    // The order "CHF 170" / "170 CHF" depends on the version of Node's ICU data.
     expect(formatPrice(17000, 'chf', 'it')).toMatch(/^(CHF\u00a0170|170\u00a0CHF)$/);
   });
 });
 
-describe('pacchetti', () => {
-  it('ogni pacchetto ha un prezzo in euro e uno in franchi', () => {
+describe('packages', () => {
+  it('every package has a price in euros and one in francs', () => {
     expect(packagePrice('signature', 'eur')).toBe(GIFT_CARD_PACKAGE_PRICES.signature.eur * 100);
     expect(packagePrice('signature', 'chf')).toBe(GIFT_CARD_PACKAGE_PRICES.signature.chf * 100);
     expect(giftCardAmount('prestige', 3, 'chf')).toBe(GIFT_CARD_PACKAGE_PRICES.prestige.chf * 300);
   });
 
-  it('i prezzi a persona sono quelli dei menù della pagina Cena privata', () => {
-    // Essential = 4 portate, Signature = 6 portate, Prestige = 6 portate con vini.
+  it('prices per person match the menus on the Private dinner page', () => {
+    // Essential = 4 courses, Signature = 6 courses, Prestige = 6 courses with wines.
     GIFT_CARD_PACKAGES.forEach((pkg, index) => {
       for (const dict of [itDict, en]) {
         expect(dict.servicePage.menus.items[index].price).toBe(String(GIFT_CARD_PACKAGE_PRICES[pkg].eur));

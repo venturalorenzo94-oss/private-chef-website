@@ -1,4 +1,4 @@
-/* Hero a tutta altezza in vetro (`.band`), sotto l'intestazione fissa. */
+/* Full-height glass hero (`.band`), below the fixed header. */
 .hero {
   position: relative;
   display: flex;
@@ -27,7 +27,7 @@
   min-width: 0;
 }
 
-/* Unico titolo in DM Serif Display, non corsivo. */
+/* The only title in DM Serif Display, not italic. */
 .title {
   font-family: var(--font-hero);
   font-weight: 400;
@@ -55,7 +55,7 @@
   margin-top: 8px;
 }
 
-/* Ritratto con cornice dorata sfalsata; la larghezza segue l'altezza disponibile. */
+/* Portrait with an offset gold frame; the width follows the available height. */
 .media {
   position: relative;
   justify-self: end;
@@ -84,7 +84,7 @@
   object-position: center 20%;
 }
 
-/* Indicazione verticale «Scorri» con filetto che scende. */
+/* Vertical "Scroll" hint with a descending line. */
 .scroll {
   position: absolute;
   left: max(var(--gutter-left), 20px);
@@ -140,7 +140,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* La linea entra nella cascata (`.enter` globale) allargandosi. */
+  /* The line joins the cascade (global `.enter`) by widening. */
   .rule {
     animation: hero-rule 1.2s var(--ease) both;
     animation-delay: calc(0.15s + var(--i, 0) * 0.14s);
@@ -173,8 +173,8 @@
   }
 
   /*
-   * Una colonna sola: testo e video centrati, altrimenti con le loro larghezze massime
-   * restano a sinistra e lasciano vuota la metà destra del pannello.
+   * Single column: text and video centered, otherwise their maximum widths keep them on the left
+   * and leave the right half of the panel empty.
    */
   .copy {
     align-items: center;

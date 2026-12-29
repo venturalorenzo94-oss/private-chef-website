@@ -2,20 +2,20 @@ import type Stripe from 'stripe';
 import { fulfillGiftCard } from '@/lib/gift-card-fulfillment';
 import { fulfillmentDeps, getStripe } from '@/lib/stripe';
 
-/** Eventi che confermano un pagamento (il secondo per i metodi con conferma differita). */
+/** Events that confirm a payment (the second one for methods with delayed confirmation). */
 const PAID_EVENTS = new Set(['checkout.session.completed', 'checkout.session.async_payment_succeeded']);
 
 /**
- * Webhook di Stripe: verifica la firma e, a pagamento confermato, consegna la gift card.
- * Una risposta diversa da 2xx fa ripetere l'evento a Stripe (fino a 3 giorni): la consegna è
- * idempotente (elenco delle gift card con scritture condizionali), quindi i tentativi successivi,
- * anche contemporanei, non duplicano codici né e-mail.
+ * Stripe webhook: verifies the signature and, once the payment is confirmed, delivers the gift
+ * card. Any response other than 2xx makes Stripe repeat the event (for up to 3 days): delivery is
+ * idempotent (gift card list with conditional writes), so later attempts, even simultaneous ones,
+ * duplicate neither codes nor emails.
  */
 export async function POST(request: Request): Promise<Response> {
   const stripe = getStripe();
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
   if (!stripe || !secret) {
-    console.error('[gift card] STRIPE_SECRET_KEY o STRIPE_WEBHOOK_SECRET non impostate.');
+    console.error('[gift card] STRIPE_SECRET_KEY or STRIPE_WEBHOOK_SECRET not set.');
     return new Response('Not configured', { status: 500 });
   }
 
@@ -46,7 +46,7 @@ export async function POST(request: Request): Promise<Response> {
     console.info(`[gift card] ${session.id}: ${result}`);
     return Response.json({ result });
   } catch (error) {
-    console.error(`[gift card] consegna non riuscita per ${session.id}`, error);
+    console.error(`[gift card] delivery failed for ${session.id}`, error);
     return new Response('Fulfillment failed', { status: 500 });
   }
 }

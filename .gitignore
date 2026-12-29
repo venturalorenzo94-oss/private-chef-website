@@ -38,13 +38,22 @@ next-env.d.ts
 .idea/*
 .kiro/*
 
-# originali delle fotografie (elaborati da scripts/process-images.mjs in public/images/)
+# original photographs (processed by scripts/process-images.mjs into public/images/)
 /image-sources/
-# netlify (output locale di `netlify build`)
+# netlify (local output of `netlify build`)
 .netlify
 
-# e-mail delle gift card salvate in sviluppo (senza RESEND_API_KEY)
+# gift card emails saved in development (without RESEND_API_KEY)
 /.gift-card-outbox/
 
-# gift card salvate in sviluppo (fuori da Netlify Blobs)
+# gift cards saved in development (outside Netlify Blobs)
 /.gift-card-data/
+
+# end-to-end tests (Playwright)
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# Lighthouse CI reports
+/.lighthouseci/

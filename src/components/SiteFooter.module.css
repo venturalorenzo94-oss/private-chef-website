@@ -1,4 +1,4 @@
-/* Fascia crema scuro a tutta larghezza, staccata dalla sezione sopra da un filetto dorato. */
+/* Full-width dark cream band, separated from the section above by a gold rule. */
 .footer {
   padding-block: clamp(56px, 8vw, 88px) 36px;
   border-top: 1px solid var(--gold);
@@ -15,7 +15,7 @@
   line-height: 2;
 }
 
-/* Riga finale: monogramma piccolo accanto al copyright, su tutte le larghezze. */
+/* Last row: small monogram next to the copyright, at all widths. */
 .bottom {
   display: flex;
   flex-wrap: wrap;
@@ -57,7 +57,7 @@ a.contact:hover {
   color: var(--gold);
 }
 
-/* Area di tocco di almeno 24×24 px attorno all'icona WhatsApp. */
+/* Touch area of at least 24×24 px around the WhatsApp icon. */
 .iconLink {
   display: inline-flex;
   align-items: center;
@@ -90,7 +90,8 @@ a.contact:hover {
   color: var(--muted);
 }
 
-/* Dati aziendali e link Privacy, a destra del copyright (sotto, se non c'è spazio). */
+/* Company details and Privacy link, to the right of the copyright (below it, if there is no
+   room). */
 .legal {
   margin: 0 0 0 auto;
   font-size: 0.8rem;
@@ -101,11 +102,11 @@ a.contact:hover {
   color: inherit;
 }
 
-/* Testo ancora da fornire (segnaposto): ben visibile finché non viene sostituito. */
+/* Text still to be provided (placeholder): clearly visible until it is replaced. */
 .placeholder {
   padding: 1px 6px;
   background: rgb(180 83 31 / 0.12);
-  color: #8a3d14;
+  color: #743311;
 }
 
 @media (max-width: 700px) {

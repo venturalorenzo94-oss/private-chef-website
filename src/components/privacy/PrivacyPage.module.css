@@ -1,4 +1,4 @@
-/* Pagina Privacy. */
+/* Privacy page. */
 .page {
   padding-block: clamp(48px, 8vw, 88px);
 }
@@ -8,7 +8,7 @@
   margin: 14px 0 24px;
 }
 
-/* Segnaposto ben visibile finché manca l'informativa di Marco. */
+/* Clearly visible placeholder while Marco's privacy policy is missing. */
 .pending {
   max-width: 40em;
   margin: 0;
